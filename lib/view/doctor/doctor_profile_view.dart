@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:aarogya/features/information_security/security_demo.dart';
+import 'package:aarogya/features/privacy_consent/consent_screen.dart';
 import 'package:aarogya/view/shared/aarogya_theme.dart';
 import 'package:aarogya/view/shared/settings_screen.dart';
 import 'package:aarogya/viewmodel/app_state_viewmodel.dart';
@@ -177,6 +179,8 @@ class DoctorProfileView extends StatelessWidget {
                 _row('Department', doc.category),
                 _row('Hospital', doc.hospital),
                 _row('City', doc.city),
+                _row('Contact Phone', user?.phone ?? '+977 9851000002'),
+                _row('Working Hours', doc.workingHoursLabel),
                 const SizedBox(height: 6),
                 const Text(
                   'Professional Bio',
@@ -216,6 +220,34 @@ class DoctorProfileView extends StatelessWidget {
                   bg: AarogyaColors.lightTeal,
                   title: 'Manage Availability',
                   onTap: () => onSwitchTab?.call(2),
+                ),
+                const Divider(height: 1, color: AarogyaColors.border),
+                _menuTile(
+                  icon: Icons.verified_user_outlined,
+                  fg: AarogyaColors.teal,
+                  bg: AarogyaColors.lightTeal,
+                  title: 'Authorized Record Access',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const SecurityDemoScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1, color: AarogyaColors.border),
+                _menuTile(
+                  icon: Icons.privacy_tip_outlined,
+                  fg: AarogyaColors.blue,
+                  bg: AarogyaColors.lightBlue,
+                  title: 'Privacy & Consent Controls',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ConsentScreen()),
+                    );
+                  },
                 ),
                 const Divider(height: 1, color: AarogyaColors.border),
                 _menuTile(
@@ -322,26 +354,29 @@ class DoctorProfileView extends StatelessWidget {
     required String title,
     required VoidCallback onTap,
   }) {
-    return ListTile(
-      leading: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(10),
+    return Material(
+      color: Colors.transparent,
+      child: ListTile(
+        leading: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, color: fg, size: 20),
         ),
-        child: Icon(icon, color: fg, size: 20),
-      ),
-      title: Text(
-        title,
-        style: const TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: AarogyaColors.dark,
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: AarogyaColors.dark,
+          ),
         ),
+        trailing: const Icon(Icons.chevron_right, color: AarogyaColors.grey),
+        onTap: onTap,
       ),
-      trailing: const Icon(Icons.chevron_right, color: AarogyaColors.grey),
-      onTap: onTap,
     );
   }
 }
@@ -363,6 +398,7 @@ class _EditDoctorProfileScreenState extends State<EditDoctorProfileScreen> {
   late final TextEditingController _nmcController;
   late final TextEditingController _hospitalController;
   late final TextEditingController _cityController;
+  late final TextEditingController _phoneController;
   late final TextEditingController _feeController;
   late final TextEditingController _bioController;
   String _selectedCategory = 'General';
@@ -374,12 +410,20 @@ class _EditDoctorProfileScreenState extends State<EditDoctorProfileScreen> {
     'General',
     'Pediatrics',
     'Orthopedics',
+    'Gynecology',
+    'ENT',
+    'Ophthalmology',
+    'Psychiatry',
+    'Gastroenterology',
+    'Pulmonology',
+    'Dentistry',
   ];
 
   @override
   void initState() {
     super.initState();
-    final doc = context.read<AppStateViewModel>().currentDoctorProfile;
+    final state = context.read<AppStateViewModel>();
+    final doc = state.currentDoctorProfile;
     _nameController = TextEditingController(text: doc?.name ?? '');
     _specialtyController = TextEditingController(text: doc?.specialty ?? '');
     _qualificationController =
@@ -388,6 +432,8 @@ class _EditDoctorProfileScreenState extends State<EditDoctorProfileScreen> {
     _nmcController = TextEditingController(text: doc?.nmcNumber ?? '');
     _hospitalController = TextEditingController(text: doc?.hospital ?? '');
     _cityController = TextEditingController(text: doc?.city ?? 'Kathmandu');
+    _phoneController =
+        TextEditingController(text: state.currentUser?.phone ?? '9851000002');
     _feeController = TextEditingController(text: '${doc?.fee ?? 1000}');
     _bioController = TextEditingController(text: doc?.bio ?? '');
     _selectedCategory = _categories.contains(doc?.category)
@@ -404,6 +450,7 @@ class _EditDoctorProfileScreenState extends State<EditDoctorProfileScreen> {
     _nmcController.dispose();
     _hospitalController.dispose();
     _cityController.dispose();
+    _phoneController.dispose();
     _feeController.dispose();
     _bioController.dispose();
     super.dispose();
@@ -447,6 +494,7 @@ class _EditDoctorProfileScreenState extends State<EditDoctorProfileScreen> {
       city: _cityController.text,
       fee: int.tryParse(_feeController.text.trim()) ?? doc.fee,
       bio: _bioController.text,
+      phone: _phoneController.text,
     );
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Professional profile updated')),
@@ -559,6 +607,12 @@ class _EditDoctorProfileScreenState extends State<EditDoctorProfileScreen> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              decoration: _decoration('Contact Phone'),
             ),
             const SizedBox(height: 14),
             TextFormField(

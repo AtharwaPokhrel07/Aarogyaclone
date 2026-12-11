@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:aarogya/features/information_security/security_demo.dart';
 import 'package:aarogya/model/healthcare_models.dart';
+import 'package:aarogya/view/patient/doctor_chat_screen.dart';
 import 'package:aarogya/view/shared/aarogya_theme.dart';
 import 'package:aarogya/viewmodel/app_state_viewmodel.dart';
 
@@ -43,9 +45,9 @@ class DoctorAppointmentDetailScreen extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               context.read<AppStateViewModel>().completeAppointment(
-                    apt.id,
-                    notes: notesController.text,
-                  );
+                apt.id,
+                notes: notesController.text,
+              );
               Navigator.pop(dialogContext);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -96,11 +98,11 @@ class DoctorAppointmentDetailScreen extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               context.read<AppStateViewModel>().declineAppointment(
-                    apt.id,
-                    reason: reasonController.text.trim().isEmpty
-                        ? null
-                        : reasonController.text.trim(),
-                  );
+                apt.id,
+                reason: reasonController.text.trim().isEmpty
+                    ? null
+                    : reasonController.text.trim(),
+              );
               Navigator.pop(dialogContext);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Appointment request declined')),
@@ -265,10 +267,98 @@ class DoctorAppointmentDetailScreen extends StatelessWidget {
                       _row(
                         Icons.payments_outlined,
                         'Consultation Fee',
-                        'NPR ${apt.formattedFee}',
+                        'NPR ${apt.formattedFee} (${apt.paymentMethod.label})',
                       ),
+                      if (apt.queueToken != null) ...[
+                        const SizedBox(height: 12),
+                        _row(
+                          Icons.confirmation_number_outlined,
+                          'Queue Token',
+                          apt.queueToken!,
+                        ),
+                      ],
                     ],
                   ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => DoctorChatScreen(
+                                doctorId: apt.doctorId,
+                                peerTitle: apt.patientName,
+                                peerSubtitle:
+                                    '${apt.patientAge} · ${apt.reasonForVisit}',
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.chat_bubble_outline,
+                          size: 18,
+                          color: AarogyaColors.blue,
+                        ),
+                        label: const Text(
+                          'Message Patient',
+                          style: TextStyle(
+                            color: AarogyaColors.blue,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          side: const BorderSide(color: AarogyaColors.border),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => SecurityDemoScreen(
+                                targetPatientId: apt.patientId,
+                                targetPatientName: apt.patientName,
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.verified_user_outlined,
+                          size: 18,
+                          color: AarogyaColors.teal,
+                        ),
+                        label: const Text(
+                          'Patient Records',
+                          style: TextStyle(
+                            color: AarogyaColors.teal,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          side: const BorderSide(color: AarogyaColors.border),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
                 Container(

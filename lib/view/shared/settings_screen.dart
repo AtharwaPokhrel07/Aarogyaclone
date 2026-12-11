@@ -1,6 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:aarogya/features/information_security/security_demo.dart';
+import 'package:aarogya/features/privacy_consent/consent_screen.dart';
+import 'package:aarogya/features/privacy_consent/privacy_policy_screen.dart';
+import 'package:aarogya/model/app_role.dart';
 import 'package:aarogya/view/authentication/login_screen.dart';
+import 'package:aarogya/view/doctor/doctor_profile_view.dart';
+import 'package:aarogya/view/patient/patient_profile_view.dart';
+import 'package:aarogya/view/patient/wellness/wellness_support_screens.dart';
+import 'package:aarogya/view/shared/notifications_screen.dart';
 import 'package:aarogya/viewmodel/app_state_viewmodel.dart';
 import 'aarogya_theme.dart';
 
@@ -88,8 +96,9 @@ class SettingsScreen extends StatelessWidget {
                     labelText: 'Current Password',
                     border: OutlineInputBorder(),
                   ),
-                  validator: (val) =>
-                      (val == null || val.isEmpty) ? 'Enter current password' : null,
+                  validator: (val) => (val == null || val.isEmpty)
+                      ? 'Enter current password'
+                      : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -165,6 +174,76 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  void _showOptionPicker({
+    required BuildContext context,
+    required String title,
+    required List<String> options,
+    required String current,
+    required ValueChanged<String> onSelected,
+  }) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AarogyaColors.border,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AarogyaColors.dark,
+                ),
+              ),
+              const SizedBox(height: 10),
+              ...options.map(
+                (opt) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    opt,
+                    style: TextStyle(
+                      fontWeight: opt == current
+                          ? FontWeight.bold
+                          : FontWeight.w500,
+                      color: opt == current
+                          ? AarogyaColors.teal
+                          : AarogyaColors.dark,
+                    ),
+                  ),
+                  trailing: opt == current
+                      ? const Icon(Icons.check_circle, color: AarogyaColors.teal)
+                      : null,
+                  onTap: () {
+                    onSelected(opt);
+                    Navigator.pop(sheetCtx);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _showInfoDialog(BuildContext context, String title, String message) {
     showDialog(
       context: context,
@@ -216,78 +295,54 @@ class SettingsScreen extends StatelessWidget {
       ),
       body: Consumer<AppStateViewModel>(
         builder: (context, state, _) {
+          final role = state.currentRole ?? AppRole.patient;
+          final user = state.currentUser;
+
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              const Text(
-                'Notifications & Alerts',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AarogyaColors.dark,
-                ),
-              ),
+              _sectionTitle('Account & Personal Information'),
               const SizedBox(height: 10),
-              Container(
-                decoration: aarogyaCardDecoration(),
-                child: Column(
-                  children: [
-                    SwitchListTile(
-                      value: state.appointmentRemindersEnabled,
-                      activeThumbColor: AarogyaColors.teal,
+              _cardGroup(
+                children: [
+                    ListTile(
+                      leading: _iconBadge(
+                        Icons.person_outline,
+                        AarogyaColors.teal,
+                        AarogyaColors.lightTeal,
+                      ),
                       title: const Text(
-                        'Appointment Reminders',
+                        'Personal Information',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           color: AarogyaColors.dark,
                         ),
                       ),
-                      subtitle: const Text(
-                        'Get notified before scheduled visits',
-                        style: TextStyle(
+                      subtitle: Text(
+                        user != null
+                            ? '${user.fullName} · ${user.email}'
+                            : 'Manage profile & contact details',
+                        style: const TextStyle(
                           fontSize: 12,
                           color: AarogyaColors.grey,
                         ),
                       ),
-                      onChanged: state.setAppointmentReminders,
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: AarogyaColors.grey,
+                      ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => role == AppRole.doctor
+                                ? const EditDoctorProfileScreen()
+                                : const EditPatientProfileScreen(),
+                          ),
+                        );
+                      },
                     ),
                     const Divider(height: 1, color: AarogyaColors.border),
-                    SwitchListTile(
-                      value: state.promotionalNotificationsEnabled,
-                      activeThumbColor: AarogyaColors.teal,
-                      title: const Text(
-                        'Health Tips & Updates',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: AarogyaColors.dark,
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Seasonal health advisories and app updates',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AarogyaColors.grey,
-                        ),
-                      ),
-                      onChanged: state.setPromotionalNotifications,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 22),
-              const Text(
-                'Account & Security',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AarogyaColors.dark,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Container(
-                decoration: aarogyaCardDecoration(),
-                child: Column(
-                  children: [
                     ListTile(
                       leading: _iconBadge(
                         Icons.lock_outline,
@@ -332,23 +387,117 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       onChanged: state.setBiometricLock,
                     ),
+                    if (role == AppRole.patient) ...[
+                      const Divider(height: 1, color: AarogyaColors.border),
+                      ListTile(
+                        leading: _iconBadge(
+                          Icons.emergency_outlined,
+                          AarogyaColors.dangerText,
+                          AarogyaColors.dangerBg,
+                        ),
+                        title: const Text(
+                          'Emergency Contacts',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: AarogyaColors.dark,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '${state.emergencyContacts.length} contacts configured',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AarogyaColors.grey,
+                          ),
+                        ),
+                        trailing: const Icon(
+                          Icons.chevron_right,
+                          color: AarogyaColors.grey,
+                        ),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const EmergencyContactsScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ],
                 ),
-              ),
               const SizedBox(height: 22),
-              const Text(
-                'Support & About',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AarogyaColors.dark,
-                ),
-              ),
+              _sectionTitle('Privacy & Information Security'),
               const SizedBox(height: 10),
-              Container(
-                decoration: aarogyaCardDecoration(),
-                child: Column(
-                  children: [
+              _cardGroup(
+                children: [
+                    ListTile(
+                      leading: _iconBadge(
+                        Icons.verified_user_outlined,
+                        AarogyaColors.teal,
+                        AarogyaColors.lightTeal,
+                      ),
+                      title: const Text(
+                        'Consent & Privacy Settings',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Manage permissions and view consent history',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AarogyaColors.grey,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: AarogyaColors.grey,
+                      ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ConsentScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 1, color: AarogyaColors.border),
+                    ListTile(
+                      leading: _iconBadge(
+                        Icons.security_outlined,
+                        AarogyaColors.blue,
+                        AarogyaColors.lightBlue,
+                      ),
+                      title: const Text(
+                        'Information Access & Record Security',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Authorized access status & audit log',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AarogyaColors.grey,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: AarogyaColors.grey,
+                      ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const SecurityDemoScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 1, color: AarogyaColors.border),
                     ListTile(
                       leading: _iconBadge(
                         Icons.privacy_tip_outlined,
@@ -362,17 +511,313 @@ class SettingsScreen extends StatelessWidget {
                           color: AarogyaColors.dark,
                         ),
                       ),
+                      subtitle: const Text(
+                        'How Aarogya protects your health records',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AarogyaColors.grey,
+                        ),
+                      ),
                       trailing: const Icon(
                         Icons.chevron_right,
                         color: AarogyaColors.grey,
                       ),
-                      onTap: () => _showInfoDialog(
-                        context,
-                        'Privacy Policy',
-                        'Aarogya protects your personal health information and ensures role-based separation between patient and doctor data.',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const PrivacyPolicyScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              const SizedBox(height: 22),
+              _sectionTitle('Notifications & Alerts'),
+              const SizedBox(height: 10),
+              _cardGroup(
+                children: [
+                    ListTile(
+                      leading: _iconBadge(
+                        Icons.notifications_none_rounded,
+                        AarogyaColors.blue,
+                        AarogyaColors.lightBlue,
+                      ),
+                      title: const Text(
+                        'Notification Center',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                      subtitle: Text(
+                        '${state.unreadCountFor(role)} unread notifications',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AarogyaColors.grey,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: AarogyaColors.grey,
+                      ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => NotificationsScreen(role: role),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 1, color: AarogyaColors.border),
+                    SwitchListTile(
+                      value: state.appointmentRemindersEnabled,
+                      activeThumbColor: AarogyaColors.teal,
+                      title: const Text(
+                        'Appointment Reminders',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Confirmations, reminders, and schedule updates',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AarogyaColors.grey,
+                        ),
+                      ),
+                      onChanged: state.setAppointmentReminders,
+                    ),
+                    const Divider(height: 1, color: AarogyaColors.border),
+                    SwitchListTile(
+                      value: state.queueAlertsEnabled,
+                      activeThumbColor: AarogyaColors.teal,
+                      title: const Text(
+                        'Queue & Turn Alerts',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Notify when your clinic token is approaching',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AarogyaColors.grey,
+                        ),
+                      ),
+                      onChanged: state.setQueueAlertsEnabled,
+                    ),
+                    const Divider(height: 1, color: AarogyaColors.border),
+                    SwitchListTile(
+                      value: state.medicationRemindersEnabled,
+                      activeThumbColor: AarogyaColors.teal,
+                      title: const Text(
+                        'Medication Reminders',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Daily dosage alerts for scheduled medicines',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AarogyaColors.grey,
+                        ),
+                      ),
+                      onChanged: state.setMedicationRemindersEnabled,
+                    ),
+                    const Divider(height: 1, color: AarogyaColors.border),
+                    SwitchListTile(
+                      value: state.paymentAlertsEnabled,
+                      activeThumbColor: AarogyaColors.teal,
+                      title: const Text(
+                        'Payment & Receipt Alerts',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Digital receipts and refund status updates',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AarogyaColors.grey,
+                        ),
+                      ),
+                      onChanged: state.setPaymentAlertsEnabled,
+                    ),
+                    const Divider(height: 1, color: AarogyaColors.border),
+                    SwitchListTile(
+                      value: state.promotionalNotificationsEnabled,
+                      activeThumbColor: AarogyaColors.teal,
+                      title: const Text(
+                        'Health Tips & Updates',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Seasonal health advisories and app updates',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AarogyaColors.grey,
+                        ),
+                      ),
+                      onChanged: state.setPromotionalNotifications,
+                    ),
+                  ],
+                ),
+              const SizedBox(height: 22),
+              _sectionTitle('Language, Appearance & Accessibility'),
+              const SizedBox(height: 10),
+              _cardGroup(
+                children: [
+                    ListTile(
+                      leading: _iconBadge(
+                        Icons.language_outlined,
+                        AarogyaColors.blue,
+                        AarogyaColors.lightBlue,
+                      ),
+                      title: const Text(
+                        'App Language',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                      subtitle: Text(
+                        state.selectedLanguage,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AarogyaColors.teal,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: AarogyaColors.grey,
+                      ),
+                      onTap: () => _showOptionPicker(
+                        context: context,
+                        title: 'Select Language',
+                        options: const ['English', 'नेपाली (Nepali)'],
+                        current: state.selectedLanguage,
+                        onSelected: (lang) {
+                          state.setSelectedLanguage(lang);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Language preference set to $lang'),
+                            ),
+                          );
+                        },
                       ),
                     ),
                     const Divider(height: 1, color: AarogyaColors.border),
+                    ListTile(
+                      leading: _iconBadge(
+                        Icons.tune_outlined,
+                        AarogyaColors.teal,
+                        AarogyaColors.lightTeal,
+                      ),
+                      title: const Text(
+                        'Appearance Density',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                      subtitle: Text(
+                        '${state.appearanceDensity} layout · Aarogya Classic palette',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AarogyaColors.grey,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: AarogyaColors.grey,
+                      ),
+                      onTap: () => _showOptionPicker(
+                        context: context,
+                        title: 'Appearance Density',
+                        options: const ['Standard', 'Comfortable', 'Compact'],
+                        current: state.appearanceDensity,
+                        onSelected: state.setAppearanceDensity,
+                      ),
+                    ),
+                    const Divider(height: 1, color: AarogyaColors.border),
+                    SwitchListTile(
+                      value: state.largeTextEnabled,
+                      activeThumbColor: AarogyaColors.teal,
+                      title: const Text(
+                        'Larger Text Preference',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Increase readability for prescriptions & labels',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AarogyaColors.grey,
+                        ),
+                      ),
+                      onChanged: state.setLargeTextEnabled,
+                    ),
+                    const Divider(height: 1, color: AarogyaColors.border),
+                    SwitchListTile(
+                      value: state.highContrastBordersEnabled,
+                      activeThumbColor: AarogyaColors.teal,
+                      title: const Text(
+                        'High-Contrast Outlines',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Emphasize card and button borders for clarity',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AarogyaColors.grey,
+                        ),
+                      ),
+                      onChanged: state.setHighContrastBordersEnabled,
+                    ),
+                    const Divider(height: 1, color: AarogyaColors.border),
+                    SwitchListTile(
+                      value: state.reducedMotionEnabled,
+                      activeThumbColor: AarogyaColors.teal,
+                      title: const Text(
+                        'Reduce Motion',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Minimize non-essential transitions',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AarogyaColors.grey,
+                        ),
+                      ),
+                      onChanged: state.setReducedMotionEnabled,
+                    ),
+                  ],
+                ),
+              const SizedBox(height: 22),
+              _sectionTitle('Support & About'),
+              const SizedBox(height: 10),
+              _cardGroup(
+                children: [
                     ListTile(
                       leading: _iconBadge(
                         Icons.help_outline,
@@ -386,6 +831,13 @@ class SettingsScreen extends StatelessWidget {
                           color: AarogyaColors.dark,
                         ),
                       ),
+                      subtitle: const Text(
+                        'FAQs, helpline, and appointment assistance',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AarogyaColors.grey,
+                        ),
+                      ),
                       trailing: const Icon(
                         Icons.chevron_right,
                         color: AarogyaColors.grey,
@@ -393,7 +845,10 @@ class SettingsScreen extends StatelessWidget {
                       onTap: () => _showInfoDialog(
                         context,
                         'Help & Support',
-                        'Need assistance with appointments or your account?\n\nSupport Email: support@aarogya.com.np\nHelpline: +977 01-5550199 (7 AM – 9 PM)',
+                        'Need assistance with appointments, digital receipts, or your account?\n\n'
+                            'Support Email: support@aarogya.com.np\n'
+                            'Helpline: +977 01-5550199 (7 AM – 9 PM)\n'
+                            'Emergency Ambulance (Nepal): 102',
                       ),
                     ),
                     const Divider(height: 1, color: AarogyaColors.border),
@@ -411,23 +866,32 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                       subtitle: const Text(
-                        'Version 1.0.0',
+                        'Version 1.0.0 · Nepal Healthcare Companion',
                         style: TextStyle(
                           fontSize: 12,
                           color: AarogyaColors.grey,
                         ),
                       ),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: AarogyaColors.grey,
+                      ),
+                      onTap: () => _showInfoDialog(
+                        context,
+                        'About Aarogya',
+                        'Aarogya connects patients and doctors across Nepal with appointment scheduling, digital queues, medical records, wellness tools, and privacy-first consent controls.\n\nVersion 1.0.0',
+                      ),
                     ),
                   ],
                 ),
-              ),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
                 height: 52,
                 child: OutlinedButton.icon(
                   onPressed: () => confirmAndLogout(context),
-                  icon: const Icon(Icons.logout, color: AarogyaColors.dangerText),
+                  icon:
+                      const Icon(Icons.logout, color: AarogyaColors.dangerText),
                   label: const Text(
                     'Log Out',
                     style: TextStyle(
@@ -449,6 +913,27 @@ class SettingsScreen extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _cardGroup({required List<Widget> children}) {
+    return Container(
+      decoration: aarogyaCardDecoration(),
+      child: Material(
+        color: Colors.transparent,
+        child: Column(children: children),
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String text) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.bold,
+        color: AarogyaColors.dark,
       ),
     );
   }

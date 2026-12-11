@@ -3,11 +3,31 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:aarogya/main.dart';
 import 'package:aarogya/view/body/home_screen.dart';
 import 'package:aarogya/view/doctor/doctor_dashboard_screen.dart';
+import 'package:aarogya/view/shared/splash_screen.dart';
+
+void _setPhoneViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 932);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+}
 
 void main() {
+  testWidgets('SplashScreen transitions cleanly into LoginPage', (
+    WidgetTester tester,
+  ) async {
+    _setPhoneViewport(tester);
+    await tester.pumpWidget(const MyApp());
+    expect(find.byType(SplashScreen), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    expect(find.byType(SplashScreen), findsNothing);
+    expect(find.text('Login'), findsOneWidget);
+  });
+
   testWidgets('Patient login routes to existing HomePage and tabs work', (
     WidgetTester tester,
   ) async {
+    _setPhoneViewport(tester);
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
@@ -21,6 +41,7 @@ void main() {
       find.byType(TextFormField).at(1),
       'Aarogya@123',
     );
+    await tester.ensureVisible(find.text('Log in'));
     await tester.tap(find.text('Log in'));
     await tester.pumpAndSettle();
 
@@ -52,6 +73,7 @@ void main() {
   testWidgets('Doctor login routes to separate DoctorDashboardScreen', (
     WidgetTester tester,
   ) async {
+    _setPhoneViewport(tester);
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
@@ -63,6 +85,7 @@ void main() {
       find.byType(TextFormField).at(1),
       'Aarogya@123',
     );
+    await tester.ensureVisible(find.text('Log in'));
     await tester.tap(find.text('Log in'));
     await tester.pumpAndSettle();
 
@@ -87,9 +110,11 @@ void main() {
   testWidgets('Registration flow routes Doctor role to DoctorDashboardScreen', (
     WidgetTester tester,
   ) async {
+    _setPhoneViewport(tester);
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Sign up Now'));
     await tester.tap(find.text('Sign up Now'));
     await tester.pumpAndSettle();
 
@@ -131,5 +156,61 @@ void main() {
     // Verify Doctor account lands on DoctorDashboardScreen
     expect(find.byType(DoctorDashboardScreen), findsOneWidget);
     expect(find.text('Dr. Maya Tamang'), findsOneWidget);
+  });
+
+  testWidgets('Patient new feature screens open cleanly without errors', (
+    WidgetTester tester,
+  ) async {
+    _setPhoneViewport(tester);
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'patient@aarogya.com',
+    );
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'Aarogya@123',
+    );
+    await tester.ensureVisible(find.text('Log in'));
+    await tester.tap(find.text('Log in'));
+    await tester.pumpAndSettle();
+
+    // Open Live Queue from Health Services
+    await tester.ensureVisible(find.text('Live Queue'));
+    await tester.tap(find.text('Live Queue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Live Queue Status'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Open Health & Wellness Hub
+    await tester.ensureVisible(find.text('Health & Wellness'));
+    await tester.tap(find.text('Health & Wellness'));
+    await tester.pumpAndSettle();
+    expect(find.text('Health & Wellness'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Open Family Care
+    await tester.ensureVisible(find.text('Family Care'));
+    await tester.tap(find.text('Family Care'));
+    await tester.pumpAndSettle();
+    expect(find.text('Family Care Profiles'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Open Profile -> Settings -> Privacy & Consent
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Privacy & Information Security'), findsOneWidget);
+
+    await tester.tap(find.text('Consent & Privacy Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Consent Management'), findsOneWidget);
   });
 }

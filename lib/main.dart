@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:aarogya/firebase_options.dart';
 import 'package:aarogya/repository/user_repo.dart';
 import 'package:aarogya/repository/user_repo_impl.dart';
-import 'package:aarogya/view/authentication/login_screen.dart';
+import 'package:aarogya/view/shared/splash_screen.dart';
 import 'package:aarogya/viewmodel/app_state_viewmodel.dart';
 import 'package:aarogya/viewmodel/user_view_model.dart';
 
@@ -44,7 +44,7 @@ class MyApp extends StatelessWidget {
           ),
           useMaterial3: true,
         ),
-        home: const LoginPage(),
+        home: const SplashScreen(),
       ),
     );
   }

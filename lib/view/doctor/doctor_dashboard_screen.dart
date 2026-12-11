@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:aarogya/features/information_security/security_demo.dart';
 import 'package:aarogya/model/app_role.dart';
 import 'package:aarogya/model/healthcare_models.dart';
 import 'package:aarogya/view/shared/aarogya_theme.dart';
+import 'package:aarogya/view/shared/notifications_screen.dart';
 import 'package:aarogya/view/shared/notifications_sheet.dart';
 import 'package:aarogya/viewmodel/app_state_viewmodel.dart';
 import 'doctor_appointment_detail_screen.dart';
@@ -226,6 +228,23 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
     final completed = appointments
         .where((a) => a.status == AppointmentStatus.completed)
         .toList();
+    final cancelled = appointments
+        .where(
+          (a) =>
+              a.status == AppointmentStatus.cancelled ||
+              a.status == AppointmentStatus.declined,
+        )
+        .toList();
+    final todayDate = DateUtils.dateOnly(DateTime.now());
+    final todayCount = appointments
+        .where((a) => DateUtils.dateOnly(a.date) == todayDate)
+        .length;
+    final openSlotsCount = doc == null
+        ? 0
+        : [
+            ...doc.morningSlots,
+            ...doc.afternoonSlots,
+          ].where((s) => !doc.unavailableSlots.contains(s)).length;
     final nextConsultation = confirmed.isNotEmpty ? confirmed.first : null;
 
     return SingleChildScrollView(
@@ -284,7 +303,80 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: aarogyaCardDecoration(),
+            child: Row(
+              children: [
+                _inlineStat('Today', '$todayCount', AarogyaColors.teal),
+                _vDivider(),
+                _inlineStat('Cancelled', '${cancelled.length}',
+                    AarogyaColors.dangerText),
+                _vDivider(),
+                _inlineStat('Open Slots', '$openSlotsCount', AarogyaColors.blue),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          if (doc != null)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: aarogyaCardDecoration(),
+              child: Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: AarogyaColors.lightBlue,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.calendar_month_outlined,
+                      color: AarogyaColors.blue,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Schedule Overview',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: AarogyaColors.dark,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          '${doc.workingHoursLabel} · ${doc.availableWeekdays.length} working days/wk',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: AarogyaColors.grey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _switchTab(2),
+                    child: const Text(
+                      'Edit',
+                      style: TextStyle(
+                        color: AarogyaColors.teal,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 18),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(18),
@@ -469,99 +561,99 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
           else
             ...pending.take(2).map(
                   (apt) => Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(16),
-                    decoration: aarogyaCardDecoration(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(16),
+                decoration: aarogyaCardDecoration(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                apt.patientName,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: AarogyaColors.dark,
-                                ),
-                              ),
+                        Expanded(
+                          child: Text(
+                            apt.patientName,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AarogyaColors.dark,
                             ),
-                            Text(
-                              '${formatReadableDate(apt.date)} · ${apt.timeSlot}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: AarogyaColors.blue,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          apt.reasonForVisit,
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            color: AarogyaColors.grey,
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: () {
-                                  state.declineAppointment(apt.id);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Request declined'),
-                                    ),
-                                  );
-                                },
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(
-                                    color: AarogyaColors.dangerText,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                                child: const Text(
-                                  'Decline',
-                                  style: TextStyle(
-                                    color: AarogyaColors.dangerText,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  state.acceptAppointment(apt.id);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Appointment confirmed'),
-                                    ),
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AarogyaColors.teal,
-                                  foregroundColor: Colors.white,
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                                child: const Text('Accept'),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          '${formatReadableDate(apt.date)} · ${apt.timeSlot}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AarogyaColors.blue,
+                          ),
                         ),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 6),
+                    Text(
+                      apt.reasonForVisit,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        color: AarogyaColors.grey,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () {
+                              state.declineAppointment(apt.id);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Request declined'),
+                                ),
+                              );
+                            },
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(
+                                color: AarogyaColors.dangerText,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            child: const Text(
+                              'Decline',
+                              style: TextStyle(
+                                color: AarogyaColors.dangerText,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              state.acceptAppointment(apt.id);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Appointment confirmed'),
+                                ),
+                              );
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AarogyaColors.teal,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            child: const Text('Accept'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
+              ),
+            ),
           const SizedBox(height: 10),
           const Text(
             'Practice Management',
@@ -591,9 +683,74 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _practiceCard(
+                icon: Icons.verified_user_outlined,
+                title: 'Authorized\nRecords',
+                fg: AarogyaColors.teal,
+                bg: AarogyaColors.lightTeal,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const SecurityDemoScreen(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(width: 12),
+              _practiceCard(
+                icon: Icons.notifications_active_outlined,
+                title: 'Clinic\nAlerts',
+                fg: AarogyaColors.blue,
+                bg: AarogyaColors.lightBlue,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          const NotificationsScreen(role: AppRole.doctor),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
         ],
       ),
     );
+  }
+
+  Widget _inlineStat(String label, String value, Color color) {
+    return Expanded(
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11.5,
+              color: AarogyaColors.grey,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _vDivider() {
+    return Container(width: 1, height: 28, color: AarogyaColors.border);
   }
 
   Widget _practiceCard({

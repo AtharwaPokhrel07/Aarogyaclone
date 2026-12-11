@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:aarogya/model/app_role.dart';
 import 'package:aarogya/viewmodel/app_state_viewmodel.dart';
 import 'aarogya_theme.dart';
+import 'notifications_screen.dart';
 
 void showAarogyaNotificationsSheet(BuildContext context, AppRole role) {
   showModalBottomSheet(
@@ -23,7 +24,7 @@ void showAarogyaNotificationsSheet(BuildContext context, AppRole role) {
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.65,
+                  maxHeight: MediaQuery.of(context).size.height * 0.7,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -101,88 +102,127 @@ void showAarogyaNotificationsSheet(BuildContext context, AppRole role) {
                           separatorBuilder: (_, _) => const SizedBox(height: 12),
                           itemBuilder: (context, index) {
                             final item = items[index];
-                            return Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: aarogyaCardDecoration(
-                                color: item.isRead
-                                    ? Colors.white
-                                    : AarogyaColors.lightTeal.withAlpha(110),
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    width: 44,
-                                    height: 44,
-                                    decoration: BoxDecoration(
-                                      color: item.isRead
-                                          ? AarogyaColors.lightBlue
-                                          : AarogyaColors.lightTeal,
-                                      borderRadius: BorderRadius.circular(12),
+                            return InkWell(
+                              onTap: () => state.markNotificationRead(item.id),
+                              borderRadius: BorderRadius.circular(18),
+                              child: Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: aarogyaCardDecoration(
+                                  color: item.isRead
+                                      ? Colors.white
+                                      : AarogyaColors.lightTeal.withAlpha(110),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      width: 44,
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        color: item.isRead
+                                            ? AarogyaColors.lightBlue
+                                            : AarogyaColors.lightTeal,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Icon(
+                                        notificationCategoryIcon(item.category),
+                                        color: item.isRead
+                                            ? AarogyaColors.blue
+                                            : AarogyaColors.teal,
+                                      ),
                                     ),
-                                    child: Icon(
-                                      Icons.calendar_today_outlined,
-                                      color: item.isRead
-                                          ? AarogyaColors.blue
-                                          : AarogyaColors.teal,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(
-                                                item.title,
-                                                style: const TextStyle(
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: AarogyaColors.dark,
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  item.title,
+                                                  style: const TextStyle(
+                                                    fontSize: 15,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: AarogyaColors.dark,
+                                                  ),
                                                 ),
                                               ),
+                                              if (!item.isRead)
+                                                Container(
+                                                  width: 8,
+                                                  height: 8,
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                    color: AarogyaColors.teal,
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            item.message,
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              color: AarogyaColors.grey,
+                                              height: 1.45,
                                             ),
-                                            if (!item.isRead)
-                                              Container(
-                                                width: 8,
-                                                height: 8,
-                                                decoration: const BoxDecoration(
-                                                  color: AarogyaColors.teal,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          item.message,
-                                          style: const TextStyle(
-                                            fontSize: 13,
-                                            color: AarogyaColors.grey,
-                                            height: 1.45,
                                           ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          item.timeLabel,
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            color: AarogyaColors.teal,
-                                            fontWeight: FontWeight.w500,
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            item.timeLabel,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AarogyaColors.teal,
+                                              fontWeight: FontWeight.w500,
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             );
                           },
                         ),
                       ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 46,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.pop(sheetContext);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => NotificationsScreen(role: role),
+                            ),
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.notifications_active_outlined,
+                          size: 18,
+                          color: AarogyaColors.blue,
+                        ),
+                        label: const Text(
+                          'Open Notifications Center',
+                          style: TextStyle(
+                            color: AarogyaColors.blue,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: AarogyaColors.border),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),

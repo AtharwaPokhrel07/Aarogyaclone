@@ -1,3 +1,6 @@
+
+
+
 import 'app_role.dart';
 
 class AppAccount {
@@ -118,6 +121,9 @@ class DoctorModel {
   final List<String> afternoonSlots;
   final Set<String> unavailableSlots;
   final String availabilityLabel;
+  final String workingHoursLabel;
+  final List<String> breakPeriods;
+  final Set<String> unavailableDates;
 
   const DoctorModel({
     required this.id,
@@ -139,6 +145,9 @@ class DoctorModel {
     required this.afternoonSlots,
     required this.unavailableSlots,
     required this.availabilityLabel,
+    this.workingHoursLabel = '10:00 AM – 4:00 PM',
+    this.breakPeriods = const ['12:00 PM – 2:00 PM (Lunch Break)'],
+    this.unavailableDates = const {},
   });
 
   String get formattedFee => fee.toString().replaceAllMapped(
@@ -168,6 +177,9 @@ class DoctorModel {
       'morningSlots': morningSlots,
       'afternoonSlots': afternoonSlots,
       'unavailableSlots': unavailableSlots.toList(),
+      'workingHoursLabel': workingHoursLabel,
+      'breakPeriods': breakPeriods,
+      'unavailableDates': unavailableDates.toList(),
     };
   }
 
@@ -190,6 +202,9 @@ class DoctorModel {
     List<String>? afternoonSlots,
     Set<String>? unavailableSlots,
     String? availabilityLabel,
+    String? workingHoursLabel,
+    List<String>? breakPeriods,
+    Set<String>? unavailableDates,
   }) {
     return DoctorModel(
       id: id,
@@ -211,6 +226,9 @@ class DoctorModel {
       afternoonSlots: afternoonSlots ?? this.afternoonSlots,
       unavailableSlots: unavailableSlots ?? this.unavailableSlots,
       availabilityLabel: availabilityLabel ?? this.availabilityLabel,
+      workingHoursLabel: workingHoursLabel ?? this.workingHoursLabel,
+      breakPeriods: breakPeriods ?? this.breakPeriods,
+      unavailableDates: unavailableDates ?? this.unavailableDates,
     );
   }
 }
@@ -261,6 +279,46 @@ enum AppointmentStatus {
       };
 }
 
+enum PaymentMethod {
+  cash,
+  esewa,
+  khalti,
+  fonepay,
+  card;
+
+  String get label => switch (this) {
+        PaymentMethod.cash => 'Cash at Clinic',
+        PaymentMethod.esewa => 'eSewa Digital Wallet',
+        PaymentMethod.khalti => 'Khalti Wallet',
+        PaymentMethod.fonepay => 'Fonepay QR',
+        PaymentMethod.card => 'Debit / Credit Card',
+      };
+
+  String get subtitle => switch (this) {
+        PaymentMethod.cash => 'Pay directly at hospital reception',
+        PaymentMethod.esewa => 'Instant digital checkout (gateway ready)',
+        PaymentMethod.khalti => 'Fast digital wallet checkout (gateway ready)',
+        PaymentMethod.fonepay => 'Scan bank QR at checkout (gateway ready)',
+        PaymentMethod.card => 'Visa / Mastercard / SCT (gateway ready)',
+      };
+
+  bool get isDigital => this != PaymentMethod.cash;
+}
+
+enum PaymentStatus {
+  paid,
+  payAtClinic,
+  pending,
+  refunded;
+
+  String get label => switch (this) {
+        PaymentStatus.paid => 'Paid',
+        PaymentStatus.payAtClinic => 'Pay at Clinic',
+        PaymentStatus.pending => 'Pending',
+        PaymentStatus.refunded => 'Refunded',
+      };
+}
+
 class AppointmentModel {
   final String id;
   final String doctorId;
@@ -279,6 +337,12 @@ class AppointmentModel {
   final int fee;
   final AppointmentStatus status;
   final DateTime createdAt;
+  final String? bookedForName;
+  final String? bookedForRelation;
+  final PaymentMethod paymentMethod;
+  final PaymentStatus paymentStatus;
+  final String? queueToken;
+  final String cancellationReason;
 
   const AppointmentModel({
     required this.id,
@@ -298,7 +362,18 @@ class AppointmentModel {
     required this.fee,
     required this.status,
     required this.createdAt,
+    this.bookedForName,
+    this.bookedForRelation,
+    this.paymentMethod = PaymentMethod.cash,
+    this.paymentStatus = PaymentStatus.payAtClinic,
+    this.queueToken,
+    this.cancellationReason = '',
   });
+
+  String get attendeeName =>
+      (bookedForName != null && bookedForName!.trim().isNotEmpty)
+          ? bookedForName!
+          : patientName;
 
   String get formattedFee => fee.toString().replaceAllMapped(
         RegExp(r'\B(?=(\d{3})+(?!\d))'),
@@ -311,6 +386,12 @@ class AppointmentModel {
     AppointmentStatus? status,
     String? reasonForVisit,
     String? doctorNotes,
+    String? bookedForName,
+    String? bookedForRelation,
+    PaymentMethod? paymentMethod,
+    PaymentStatus? paymentStatus,
+    String? queueToken,
+    String? cancellationReason,
   }) {
     return AppointmentModel(
       id: id,
@@ -330,6 +411,12 @@ class AppointmentModel {
       fee: fee,
       status: status ?? this.status,
       createdAt: createdAt,
+      bookedForName: bookedForName ?? this.bookedForName,
+      bookedForRelation: bookedForRelation ?? this.bookedForRelation,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      paymentStatus: paymentStatus ?? this.paymentStatus,
+      queueToken: queueToken ?? this.queueToken,
+      cancellationReason: cancellationReason ?? this.cancellationReason,
     );
   }
 }
@@ -406,6 +493,22 @@ class MedicineInfoModel {
   });
 }
 
+enum NotificationCategory {
+  appointment,
+  payment,
+  queue,
+  medication,
+  general;
+
+  String get label => switch (this) {
+        NotificationCategory.appointment => 'Appointments',
+        NotificationCategory.payment => 'Payments',
+        NotificationCategory.queue => 'Queue',
+        NotificationCategory.medication => 'Medication',
+        NotificationCategory.general => 'General',
+      };
+}
+
 class AppNotificationModel {
   final String id;
   final String title;
@@ -414,6 +517,7 @@ class AppNotificationModel {
   final bool isRead;
   final AppRole targetRole;
   final String? relatedAppointmentId;
+  final NotificationCategory category;
 
   const AppNotificationModel({
     required this.id,
@@ -423,6 +527,7 @@ class AppNotificationModel {
     required this.isRead,
     required this.targetRole,
     this.relatedAppointmentId,
+    this.category = NotificationCategory.appointment,
   });
 
   AppNotificationModel copyWith({bool? isRead}) {
@@ -434,6 +539,472 @@ class AppNotificationModel {
       isRead: isRead ?? this.isRead,
       targetRole: targetRole,
       relatedAppointmentId: relatedAppointmentId,
+      category: category,
     );
   }
+}
+
+class PaymentTransactionModel {
+  final String id;
+  final String appointmentId;
+  final String doctorName;
+  final String hospital;
+  final String patientName;
+  final int consultationFee;
+  final int bookingFee;
+  final int discount;
+  final PaymentMethod method;
+  final PaymentStatus status;
+  final DateTime date;
+  final String referenceCode;
+
+  const PaymentTransactionModel({
+    required this.id,
+    required this.appointmentId,
+    required this.doctorName,
+    required this.hospital,
+    required this.patientName,
+    required this.consultationFee,
+    this.bookingFee = 0,
+    this.discount = 0,
+    required this.method,
+    required this.status,
+    required this.date,
+    required this.referenceCode,
+  });
+
+  int get totalAmount => consultationFee + bookingFee - discount;
+
+  String get formattedTotal => totalAmount.toString().replaceAllMapped(
+        RegExp(r'\B(?=(\d{3})+(?!\d))'),
+        (_) => ',',
+      );
+}
+
+class FamilyMemberModel {
+  final String id;
+  final String fullName;
+  final String relation;
+  final int age;
+  final String gender;
+  final String bloodGroup;
+  final String phone;
+  final String allergies;
+  final String chronicConditions;
+  final String emergencyNotes;
+
+  const FamilyMemberModel({
+    required this.id,
+    required this.fullName,
+    required this.relation,
+    required this.age,
+    required this.gender,
+    required this.bloodGroup,
+    this.phone = '',
+    this.allergies = 'None reported',
+    this.chronicConditions = 'None',
+    this.emergencyNotes = '',
+  });
+
+  FamilyMemberModel copyWith({
+    String? fullName,
+    String? relation,
+    int? age,
+    String? gender,
+    String? bloodGroup,
+    String? phone,
+    String? allergies,
+    String? chronicConditions,
+    String? emergencyNotes,
+  }) {
+    return FamilyMemberModel(
+      id: id,
+      fullName: fullName ?? this.fullName,
+      relation: relation ?? this.relation,
+      age: age ?? this.age,
+      gender: gender ?? this.gender,
+      bloodGroup: bloodGroup ?? this.bloodGroup,
+      phone: phone ?? this.phone,
+      allergies: allergies ?? this.allergies,
+      chronicConditions: chronicConditions ?? this.chronicConditions,
+      emergencyNotes: emergencyNotes ?? this.emergencyNotes,
+    );
+  }
+}
+
+class QueueStatusModel {
+  final String appointmentId;
+  final String doctorName;
+  final String hospital;
+  final String department;
+  final String roomNumber;
+  final int yourNumber;
+  final int currentServingNumber;
+  final int estimatedMinutesPerPatient;
+  final String checkInTimeLabel;
+  final bool notifyWhenNear;
+
+  const QueueStatusModel({
+    required this.appointmentId,
+    required this.doctorName,
+    required this.hospital,
+    required this.department,
+    required this.roomNumber,
+    required this.yourNumber,
+    required this.currentServingNumber,
+    this.estimatedMinutesPerPatient = 6,
+    this.checkInTimeLabel = '10:05 AM',
+    this.notifyWhenNear = true,
+  });
+
+  String get yourTokenLabel => 'A-${yourNumber.toString().padLeft(2, '0')}';
+  String get currentServingLabel =>
+      'A-${currentServingNumber.toString().padLeft(2, '0')}';
+  int get patientsAhead => (yourNumber - currentServingNumber).clamp(0, 99);
+  int get estimatedWaitMinutes => patientsAhead * estimatedMinutesPerPatient;
+  double get progress => yourNumber <= 0
+      ? 1.0
+      : (currentServingNumber / yourNumber).clamp(0.0, 1.0);
+
+  String get statusStage {
+    if (patientsAhead == 0) return 'Your Turn Now';
+    if (patientsAhead <= 2) return 'Get Ready (Next Up)';
+    return 'Waiting in Queue';
+  }
+
+  QueueStatusModel copyWith({
+    int? currentServingNumber,
+    bool? notifyWhenNear,
+  }) {
+    return QueueStatusModel(
+      appointmentId: appointmentId,
+      doctorName: doctorName,
+      hospital: hospital,
+      department: department,
+      roomNumber: roomNumber,
+      yourNumber: yourNumber,
+      currentServingNumber: currentServingNumber ?? this.currentServingNumber,
+      estimatedMinutesPerPatient: estimatedMinutesPerPatient,
+      checkInTimeLabel: checkInTimeLabel,
+      notifyWhenNear: notifyWhenNear ?? this.notifyWhenNear,
+    );
+  }
+}
+
+class DoctorReviewModel {
+  final String id;
+  final String doctorId;
+  final String doctorName;
+  final String patientName;
+  final int rating;
+  final String comment;
+  final String dateLabel;
+  final bool isCurrentUser;
+
+  const DoctorReviewModel({
+    required this.id,
+    required this.doctorId,
+    required this.doctorName,
+    required this.patientName,
+    required this.rating,
+    required this.comment,
+    required this.dateLabel,
+    this.isCurrentUser = false,
+  });
+}
+
+class ChatMessageModel {
+  final String id;
+  final String doctorId;
+  final String senderName;
+  final bool isFromPatient;
+  final String text;
+  final String timestampLabel;
+
+  const ChatMessageModel({
+    required this.id,
+    required this.doctorId,
+    required this.senderName,
+    required this.isFromPatient,
+    required this.text,
+    required this.timestampLabel,
+  });
+}
+
+class UploadedReportModel {
+  final String id;
+  final String title;
+  final String category;
+  final String facilityName;
+  final String dateLabel;
+  final String fileFormat;
+  final String fileSizeLabel;
+  final String notes;
+
+  const UploadedReportModel({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.facilityName,
+    required this.dateLabel,
+    this.fileFormat = 'PDF',
+    this.fileSizeLabel = '1.2 MB',
+    this.notes = '',
+  });
+}
+
+class MedicationReminderModel {
+  final String id;
+  final String medicineName;
+  final String dosage;
+  final String scheduleLabel;
+  final String timeLabel;
+  final bool isActive;
+  final bool takenToday;
+  final String instructions;
+
+  const MedicationReminderModel({
+    required this.id,
+    required this.medicineName,
+    required this.dosage,
+    required this.scheduleLabel,
+    required this.timeLabel,
+    this.isActive = true,
+    this.takenToday = false,
+    this.instructions = '',
+  });
+
+  MedicationReminderModel copyWith({
+    bool? isActive,
+    bool? takenToday,
+  }) {
+    return MedicationReminderModel(
+      id: id,
+      medicineName: medicineName,
+      dosage: dosage,
+      scheduleLabel: scheduleLabel,
+      timeLabel: timeLabel,
+      isActive: isActive ?? this.isActive,
+      takenToday: takenToday ?? this.takenToday,
+      instructions: instructions,
+    );
+  }
+}
+
+class HealthMeasurementModel {
+  final String id;
+  final String type;
+  final String value;
+  final String unit;
+  final String status;
+  final String recordedAtLabel;
+  final String notes;
+
+  const HealthMeasurementModel({
+    required this.id,
+    required this.type,
+    required this.value,
+    required this.unit,
+    required this.status,
+    required this.recordedAtLabel,
+    this.notes = '',
+  });
+}
+
+class LifestyleLogModel {
+  final int steps;
+  final int stepsGoal;
+  final int waterGlasses;
+  final int waterGoal;
+  final double sleepHours;
+  final double sleepGoal;
+  final int activeMinutes;
+  final String mood;
+
+  const LifestyleLogModel({
+    required this.steps,
+    this.stepsGoal = 8000,
+    required this.waterGlasses,
+    this.waterGoal = 8,
+    required this.sleepHours,
+    this.sleepGoal = 8.0,
+    required this.activeMinutes,
+    required this.mood,
+  });
+
+  LifestyleLogModel copyWith({
+    int? steps,
+    int? waterGlasses,
+    double? sleepHours,
+    int? activeMinutes,
+    String? mood,
+  }) {
+    return LifestyleLogModel(
+      steps: steps ?? this.steps,
+      stepsGoal: stepsGoal,
+      waterGlasses: waterGlasses ?? this.waterGlasses,
+      waterGoal: waterGoal,
+      sleepHours: sleepHours ?? this.sleepHours,
+      sleepGoal: sleepGoal,
+      activeMinutes: activeMinutes ?? this.activeMinutes,
+      mood: mood ?? this.mood,
+    );
+  }
+}
+
+class HealthArticleModel {
+  final String id;
+  final String title;
+  final String category;
+  final String readTime;
+  final String author;
+  final String dateLabel;
+  final String summary;
+  final List<String> keyTakeaways;
+  final List<String> paragraphs;
+
+  const HealthArticleModel({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.readTime,
+    required this.author,
+    required this.dateLabel,
+    required this.summary,
+    required this.keyTakeaways,
+    required this.paragraphs,
+  });
+}
+
+class VaccinationReminderModel {
+  final String id;
+  final String vaccineName;
+  final String doseInfo;
+  final String dueDateLabel;
+  final String status; // Upcoming, Due Soon, Completed
+  final String clinicName;
+  final String notes;
+
+  const VaccinationReminderModel({
+    required this.id,
+    required this.vaccineName,
+    required this.doseInfo,
+    required this.dueDateLabel,
+    required this.status,
+    required this.clinicName,
+    this.notes = '',
+  });
+
+  VaccinationReminderModel copyWith({String? status}) {
+    return VaccinationReminderModel(
+      id: id,
+      vaccineName: vaccineName,
+      doseInfo: doseInfo,
+      dueDateLabel: dueDateLabel,
+      status: status ?? this.status,
+      clinicName: clinicName,
+      notes: notes,
+    );
+  }
+}
+
+class HealthInsuranceModel {
+  final String providerName;
+  final String policyNumber;
+  final String memberId;
+  final String planType;
+  final String validUntil;
+  final int coverageAmountNpr;
+  final int usedAmountNpr;
+  final String emergencyHelpline;
+  final List<String> coveredMembers;
+
+  const HealthInsuranceModel({
+    required this.providerName,
+    required this.policyNumber,
+    required this.memberId,
+    required this.planType,
+    required this.validUntil,
+    required this.coverageAmountNpr,
+    required this.usedAmountNpr,
+    required this.emergencyHelpline,
+    required this.coveredMembers,
+  });
+
+  int get remainingAmountNpr =>
+      (coverageAmountNpr - usedAmountNpr).clamp(0, coverageAmountNpr);
+
+  HealthInsuranceModel copyWith({
+    String? providerName,
+    String? policyNumber,
+    String? memberId,
+    String? planType,
+    String? validUntil,
+    String? emergencyHelpline,
+  }) {
+    return HealthInsuranceModel(
+      providerName: providerName ?? this.providerName,
+      policyNumber: policyNumber ?? this.policyNumber,
+      memberId: memberId ?? this.memberId,
+      planType: planType ?? this.planType,
+      validUntil: validUntil ?? this.validUntil,
+      coverageAmountNpr: coverageAmountNpr,
+      usedAmountNpr: usedAmountNpr,
+      emergencyHelpline: emergencyHelpline ?? this.emergencyHelpline,
+      coveredMembers: coveredMembers,
+    );
+  }
+}
+
+class EmergencyContactModel {
+  final String id;
+  final String name;
+  final String relation;
+  final String phone;
+  final bool isPrimary;
+
+  const EmergencyContactModel({
+    required this.id,
+    required this.name,
+    required this.relation,
+    required this.phone,
+    this.isPrimary = false,
+  });
+
+  EmergencyContactModel copyWith({
+    String? name,
+    String? relation,
+    String? phone,
+    bool? isPrimary,
+  }) {
+    return EmergencyContactModel(
+      id: id,
+      name: name ?? this.name,
+      relation: relation ?? this.relation,
+      phone: phone ?? this.phone,
+      isPrimary: isPrimary ?? this.isPrimary,
+    );
+  }
+}
+
+class SymptomGuidanceModel {
+  final String id;
+  final String symptomName;
+  final String bodyArea;
+  final String recommendedSpecialty;
+  final String specialtyCategory;
+  final String guidanceSummary;
+  final List<String> selfCareTips;
+  final String urgentCareWarning;
+
+  const SymptomGuidanceModel({
+    required this.id,
+    required this.symptomName,
+    required this.bodyArea,
+    required this.recommendedSpecialty,
+    required this.specialtyCategory,
+    required this.guidanceSummary,
+    required this.selfCareTips,
+    required this.urgentCareWarning,
+  });
 }

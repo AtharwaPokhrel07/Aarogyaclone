@@ -56,7 +56,6 @@ class DefaultFirebaseOptions {
     projectId: 'atharva-e5e44',
     storageBucket: 'atharva-e5e44.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBgXpR1-ZWqItg8oeSRiW0-ZOcSoahRQPE',
     appId: '1:410837556892:ios:fdbde928f8e88dc5fcd759',

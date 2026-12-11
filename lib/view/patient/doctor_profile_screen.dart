@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:aarogya/model/healthcare_models.dart';
 import 'package:aarogya/view/body/book_appointment_screen.dart';
+import 'package:aarogya/view/patient/doctor_chat_screen.dart';
+import 'package:aarogya/view/patient/doctor_reviews_screen.dart';
 import 'package:aarogya/view/shared/aarogya_theme.dart';
+import 'package:aarogya/viewmodel/app_state_viewmodel.dart';
 
 class DoctorProfileScreen extends StatelessWidget {
   final DoctorModel doctor;
@@ -296,6 +300,206 @@ class DoctorProfileScreen extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+            const SizedBox(height: 16),
+            Builder(
+              builder: (context) {
+                final openSlots = [
+                  ...doctor.morningSlots,
+                  ...doctor.afternoonSlots,
+                ].where((s) => !doctor.unavailableSlots.contains(s)).toList();
+
+                return Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: aarogyaCardDecoration(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Available Appointment Slots',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Clinic Hours: ${doctor.workingHoursLabel}',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: AarogyaColors.grey,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: openSlots.take(8).map((slot) {
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AarogyaColors.lightTeal,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: AarogyaColors.teal.withAlpha(90),
+                              ),
+                            ),
+                            child: Text(
+                              slot,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: AarogyaColors.successText,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+            Consumer<AppStateViewModel>(
+              builder: (context, state, _) {
+                final reviews = state.reviewsForDoctor(doctor.id);
+                return Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: aarogyaCardDecoration(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'Patient Reviews',
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                                color: AarogyaColors.dark,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      DoctorReviewsScreen(doctor: doctor),
+                                ),
+                              );
+                            },
+                            child: const Text(
+                              'See All / Rate',
+                              style: TextStyle(
+                                color: AarogyaColors.blue,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (reviews.isEmpty)
+                        const Text(
+                          'No reviews yet. Be the first to share feedback after your visit.',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: AarogyaColors.grey,
+                          ),
+                        )
+                      else
+                        ...reviews.take(2).map(
+                              (rev) => Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: AarogyaColors.background,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              rev.patientName,
+                                              style: const TextStyle(
+                                                fontSize: 13.5,
+                                                fontWeight: FontWeight.bold,
+                                                color: AarogyaColors.dark,
+                                              ),
+                                            ),
+                                          ),
+                                          Text(
+                                            '${rev.rating} ★',
+                                            style: const TextStyle(
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.bold,
+                                              color: Color(0xFFF5AB35),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        rev.comment,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          color: AarogyaColors.grey,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                      const SizedBox(height: 6),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 44,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => DoctorChatScreen(
+                                  doctorId: doctor.id,
+                                  peerTitle: doctor.name,
+                                  peerSubtitle:
+                                      '${doctor.specialty} · ${doctor.hospital}',
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                          label: const Text('Message Doctor'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AarogyaColors.teal,
+                            side: const BorderSide(color: AarogyaColors.teal),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 20),
           ],

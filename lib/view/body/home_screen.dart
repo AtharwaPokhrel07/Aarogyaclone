@@ -4,10 +4,16 @@ import 'package:provider/provider.dart';
 import 'package:aarogya/model/app_role.dart';
 import 'package:aarogya/model/healthcare_models.dart';
 import 'package:aarogya/view/patient/appointment_detail_screen.dart';
+import 'package:aarogya/view/patient/family_management_screen.dart';
 import 'package:aarogya/view/patient/find_hospitals_screen.dart';
 import 'package:aarogya/view/patient/medical_records_view.dart';
+import 'package:aarogya/view/patient/medication_reminders_screen.dart';
 import 'package:aarogya/view/patient/patient_appointments_view.dart';
 import 'package:aarogya/view/patient/patient_profile_view.dart';
+import 'package:aarogya/view/patient/payments_screen.dart';
+import 'package:aarogya/view/patient/queue_status_screen.dart';
+import 'package:aarogya/view/patient/wellness/health_wellness_hub_screen.dart';
+import 'package:aarogya/view/patient/wellness/symptom_guidance_screen.dart';
 import 'package:aarogya/view/shared/aarogya_theme.dart';
 import 'package:aarogya/view/shared/notifications_sheet.dart';
 import 'package:aarogya/viewmodel/app_state_viewmodel.dart';
@@ -651,6 +657,117 @@ class _HomePageState extends State<HomePage> {
                 iconColor: teal,
                 iconBackground: lightTeal,
                 onTap: () => _switchTab(2, recordsSubTab: 1),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              buildHealthService(
+                icon: Icons.confirmation_number_outlined,
+                title: 'Live Queue',
+                iconColor: teal,
+                iconBackground: lightTeal,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const QueueStatusScreen(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(width: 13),
+              buildHealthService(
+                icon: Icons.self_improvement_outlined,
+                title: 'Health & Wellness',
+                iconColor: blue,
+                iconBackground: lightBlue,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const HealthWellnessHubScreen(),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              buildHealthService(
+                icon: Icons.family_restroom_outlined,
+                title: 'Family Care',
+                iconColor: blue,
+                iconBackground: lightBlue,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const FamilyManagementScreen(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(width: 13),
+              buildHealthService(
+                icon: Icons.receipt_long_outlined,
+                title: 'Payments &\nReceipts',
+                iconColor: teal,
+                iconBackground: lightTeal,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const PaymentHistoryScreen(),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              buildHealthService(
+                icon: Icons.medical_information_outlined,
+                title: 'Symptom Guide',
+                iconColor: teal,
+                iconBackground: lightTeal,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const SymptomGuidanceScreen(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(width: 13),
+              buildHealthService(
+                icon: Icons.alarm_outlined,
+                title: 'Med Reminders',
+                iconColor: blue,
+                iconBackground: lightBlue,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const MedicationRemindersScreen(),
+                    ),
+                  );
+                },
               ),
             ],
           ),

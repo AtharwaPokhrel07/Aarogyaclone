@@ -23,7 +23,10 @@ class _DoctorAvailabilityViewState extends State<DoctorAvailabilityView> {
 
   late Set<int> _workingDays;
   late Set<String> _blockedSlots;
+  late List<String> _breakPeriods;
+  late Set<String> _unavailableDates;
   late TextEditingController _feeController;
+  late TextEditingController _hoursController;
   String? _loadedDoctorId;
 
   @override
@@ -31,12 +34,16 @@ class _DoctorAvailabilityViewState extends State<DoctorAvailabilityView> {
     super.initState();
     _workingDays = {};
     _blockedSlots = {};
+    _breakPeriods = [];
+    _unavailableDates = {};
     _feeController = TextEditingController();
+    _hoursController = TextEditingController();
   }
 
   @override
   void dispose() {
     _feeController.dispose();
+    _hoursController.dispose();
     super.dispose();
   }
 
@@ -46,7 +53,70 @@ class _DoctorAvailabilityViewState extends State<DoctorAvailabilityView> {
     _loadedDoctorId = doc.id;
     _workingDays = Set<int>.from(doc.availableWeekdays);
     _blockedSlots = Set<String>.from(doc.unavailableSlots);
+    _breakPeriods = List<String>.from(doc.breakPeriods);
+    _unavailableDates = Set<String>.from(doc.unavailableDates);
     _feeController.text = doc.fee.toString();
+    _hoursController.text = doc.workingHoursLabel;
+  }
+
+  void _addBreakDialog() {
+    final controller = TextEditingController(text: '1:00 PM - 2:00 PM');
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: const Text(
+          'Add Break Period',
+          style: TextStyle(
+            color: AarogyaColors.dark,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(
+            labelText: 'Break Window',
+            hintText: 'e.g. 1:00 PM - 2:00 PM',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final text = controller.text.trim();
+              if (text.isNotEmpty && !_breakPeriods.contains(text)) {
+                setState(() => _breakPeriods.add(text));
+              }
+              Navigator.pop(ctx);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AarogyaColors.teal,
+              foregroundColor: Colors.white,
+              elevation: 0,
+            ),
+            child: const Text('Add'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickUnavailableDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: now.add(const Duration(days: 1)),
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 180)),
+    );
+    if (picked == null) return;
+    final formatted = formatReadableDate(picked);
+    setState(() => _unavailableDates.add(formatted));
   }
 
   void _saveAvailability(AppStateViewModel state) {
@@ -76,6 +146,11 @@ class _DoctorAvailabilityViewState extends State<DoctorAvailabilityView> {
       availableWeekdays: _workingDays,
       unavailableSlots: _blockedSlots,
       fee: parsedFee,
+      workingHoursLabel: _hoursController.text.trim().isEmpty
+          ? doc.workingHoursLabel
+          : _hoursController.text.trim(),
+      breakPeriods: _breakPeriods,
+      unavailableDates: _unavailableDates,
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -163,7 +238,7 @@ class _DoctorAvailabilityViewState extends State<DoctorAvailabilityView> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Manage clinic days and open consultation slots at ${doc.hospital}',
+            'Manage clinic days, working hours, breaks, and slots at ${doc.hospital}',
             style: const TextStyle(fontSize: 14, color: AarogyaColors.grey),
           ),
           const SizedBox(height: 18),
@@ -184,7 +259,7 @@ class _DoctorAvailabilityViewState extends State<DoctorAvailabilityView> {
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'Tap days to toggle availability',
+                  'Tap days to toggle weekly availability',
                   style: TextStyle(fontSize: 12.5, color: AarogyaColors.grey),
                 ),
                 const SizedBox(height: 14),
@@ -230,6 +305,39 @@ class _DoctorAvailabilityViewState extends State<DoctorAvailabilityView> {
                       ),
                     );
                   }).toList(),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Daily Working Hours',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AarogyaColors.dark,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _hoursController,
+                  decoration: InputDecoration(
+                    hintText: 'e.g. 9:30 AM - 4:30 PM',
+                    prefixIcon: const Icon(
+                      Icons.access_time_outlined,
+                      color: AarogyaColors.teal,
+                    ),
+                    filled: true,
+                    fillColor: AarogyaColors.background,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AarogyaColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(
+                        color: AarogyaColors.teal,
+                        width: 1.5,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -277,6 +385,142 @@ class _DoctorAvailabilityViewState extends State<DoctorAvailabilityView> {
                 ),
                 const SizedBox(height: 10),
                 _buildSlotGrid(doc.afternoonSlots),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(18),
+            decoration: aarogyaCardDecoration(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Break Periods',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: _addBreakDialog,
+                      icon: const Icon(
+                        Icons.add,
+                        size: 18,
+                        color: AarogyaColors.teal,
+                      ),
+                      label: const Text(
+                        'Add Break',
+                        style: TextStyle(
+                          color: AarogyaColors.teal,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (_breakPeriods.isEmpty)
+                  const Text(
+                    'No break windows configured.',
+                    style: TextStyle(fontSize: 13, color: AarogyaColors.grey),
+                  )
+                else
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: _breakPeriods
+                        .map(
+                          (b) => Chip(
+                            label: Text(
+                              b,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: AarogyaColors.dark,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            backgroundColor: AarogyaColors.lightBlue,
+                            side: BorderSide.none,
+                            deleteIcon: const Icon(Icons.close, size: 16),
+                            onDeleted: () {
+                              setState(() => _breakPeriods.remove(b));
+                            },
+                          ),
+                        )
+                        .toList(),
+                  ),
+                const SizedBox(height: 14),
+                const Divider(height: 1, color: AarogyaColors.border),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Unavailable Dates / Leave',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: _pickUnavailableDate,
+                      icon: const Icon(
+                        Icons.event_busy_outlined,
+                        size: 18,
+                        color: AarogyaColors.blue,
+                      ),
+                      label: const Text(
+                        'Block Date',
+                        style: TextStyle(
+                          color: AarogyaColors.blue,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (_unavailableDates.isEmpty)
+                  const Text(
+                    'No upcoming leave dates blocked.',
+                    style: TextStyle(fontSize: 13, color: AarogyaColors.grey),
+                  )
+                else
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: _unavailableDates
+                        .map(
+                          (d) => Chip(
+                            label: Text(
+                              d,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: AarogyaColors.dangerText,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            backgroundColor: AarogyaColors.dangerBg,
+                            side: BorderSide.none,
+                            deleteIcon: const Icon(
+                              Icons.close,
+                              size: 16,
+                              color: AarogyaColors.dangerText,
+                            ),
+                            onDeleted: () {
+                              setState(() => _unavailableDates.remove(d));
+                            },
+                          ),
+                        )
+                        .toList(),
+                  ),
               ],
             ),
           ),

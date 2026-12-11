@@ -10,7 +10,14 @@ import 'book_appointment_screen.dart';
 import 'home_screen.dart';
 
 class FindDoctorPage extends StatefulWidget {
-  const FindDoctorPage({super.key});
+  final String? initialSpecialty;
+  final String? initialSearchQuery;
+
+  const FindDoctorPage({
+    super.key,
+    this.initialSpecialty,
+    this.initialSearchQuery,
+  });
 
   @override
   State<FindDoctorPage> createState() => _FindDoctorPageState();
@@ -24,10 +31,13 @@ class _FindDoctorPageState extends State<FindDoctorPage> {
   static const Color grey = Color(0xFF687C98);
   static const Color border = Color(0xFFDCE4EE);
 
-  String selectedSpecialty = 'All';
-  String searchQuery = '';
+  late String selectedSpecialty;
+  late String searchQuery;
+  late final TextEditingController _searchController;
   String selectedSort = 'Recommended';
-  String selectedLocation = 'Kathmandu, Nepal';
+  String selectedLocation = 'All Locations';
+  String selectedAvailability = 'Any Availability';
+  String selectedFeeRange = 'Any Fee';
 
   int selectedIndex = 0;
 
@@ -39,7 +49,28 @@ class _FindDoctorPageState extends State<FindDoctorPage> {
     {'name': 'General', 'icon': Icons.medical_services_outlined},
     {'name': 'Pediatrics', 'icon': Icons.child_care},
     {'name': 'Orthopedics', 'icon': Icons.accessibility_new},
+    {'name': 'Gynecology', 'icon': Icons.pregnant_woman_outlined},
+    {'name': 'ENT', 'icon': Icons.hearing_outlined},
+    {'name': 'Ophthalmology', 'icon': Icons.visibility_outlined},
+    {'name': 'Psychiatry', 'icon': Icons.self_improvement_outlined},
+    {'name': 'Dentistry', 'icon': Icons.mood_outlined},
+    {'name': 'Gastroenterology', 'icon': Icons.healing_outlined},
+    {'name': 'Pulmonology', 'icon': Icons.air_outlined},
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    selectedSpecialty = widget.initialSpecialty ?? 'All';
+    searchQuery = widget.initialSearchQuery ?? '';
+    _searchController = TextEditingController(text: searchQuery);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   List<DoctorModel> filterDoctors(List<DoctorModel> doctors) {
     final query = searchQuery.trim().toLowerCase();
@@ -51,12 +82,34 @@ class _FindDoctorPageState extends State<FindDoctorPage> {
       final matchesLocation = selectedLocation == 'All Locations' ||
           selectedLocation.toLowerCase().contains(doctor.city.toLowerCase());
 
+      final matchesAvailability = switch (selectedAvailability) {
+        'Available Today' =>
+          doctor.availabilityLabel.toLowerCase().contains('today'),
+        'Morning Slots' => doctor.morningSlots
+            .any((s) => !doctor.unavailableSlots.contains(s)),
+        'Afternoon Slots' => doctor.afternoonSlots
+            .any((s) => !doctor.unavailableSlots.contains(s)),
+        _ => true,
+      };
+
+      final matchesFee = switch (selectedFeeRange) {
+        'Under NPR 1,000' => doctor.fee < 1000,
+        'NPR 1,000 – 1,200' => doctor.fee >= 1000 && doctor.fee <= 1200,
+        'Above NPR 1,200' => doctor.fee > 1200,
+        _ => true,
+      };
+
       final matchesSearch = doctor.name.toLowerCase().contains(query) ||
           doctor.specialty.toLowerCase().contains(query) ||
           doctor.category.toLowerCase().contains(query) ||
-          doctor.hospital.toLowerCase().contains(query);
+          doctor.hospital.toLowerCase().contains(query) ||
+          doctor.city.toLowerCase().contains(query);
 
-      return matchesSpecialty && matchesLocation && matchesSearch;
+      return matchesSpecialty &&
+          matchesLocation &&
+          matchesAvailability &&
+          matchesFee &&
+          matchesSearch;
     }).toList();
 
     if (selectedSort == 'Highest Rated') {
@@ -162,53 +215,179 @@ class _FindDoctorPageState extends State<FindDoctorPage> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(24),
         ),
       ),
       builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Filter Doctors',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: dark,
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'Filter Doctors',
+                              style: TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.bold,
+                                color: dark,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              setState(() {
+                                selectedSort = 'Recommended';
+                                selectedAvailability = 'Any Availability';
+                                selectedFeeRange = 'Any Fee';
+                                selectedLocation = 'All Locations';
+                                selectedSpecialty = 'All';
+                              });
+                              Navigator.pop(sheetContext);
+                            },
+                            child: const Text(
+                              'Reset',
+                              style: TextStyle(color: teal),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Availability',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: dark,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          'Any Availability',
+                          'Available Today',
+                          'Morning Slots',
+                          'Afternoon Slots',
+                        ].map((opt) {
+                          final active = selectedAvailability == opt;
+                          return ChoiceChip(
+                            label: Text(opt),
+                            selected: active,
+                            selectedColor: teal,
+                            backgroundColor: background,
+                            labelStyle: TextStyle(
+                              color: active ? Colors.white : grey,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12.5,
+                            ),
+                            onSelected: (_) {
+                              setSheetState(() => selectedAvailability = opt);
+                              setState(() => selectedAvailability = opt);
+                            },
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Consultation Fee',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: dark,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          'Any Fee',
+                          'Under NPR 1,000',
+                          'NPR 1,000 – 1,200',
+                          'Above NPR 1,200',
+                        ].map((opt) {
+                          final active = selectedFeeRange == opt;
+                          return ChoiceChip(
+                            label: Text(opt),
+                            selected: active,
+                            selectedColor: blue,
+                            backgroundColor: background,
+                            labelStyle: TextStyle(
+                              color: active ? Colors.white : grey,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12.5,
+                            ),
+                            onSelected: (_) {
+                              setSheetState(() => selectedFeeRange = opt);
+                              setState(() => selectedFeeRange = opt);
+                            },
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Sort By',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: dark,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      ...[
+                        'Recommended',
+                        'Highest Rated',
+                        'Lowest Price',
+                        'Highest Price',
+                      ].map(
+                        (option) => ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(option),
+                          trailing: selectedSort == option
+                              ? const Icon(Icons.check_circle, color: blue)
+                              : null,
+                          onTap: () {
+                            setSheetState(() => selectedSort = option);
+                            setState(() => selectedSort = option);
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 46,
+                        child: ElevatedButton(
+                          onPressed: () => Navigator.pop(sheetContext),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: blue,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text('Apply Filters'),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 16),
-                ...[
-                  'Recommended',
-                  'Highest Rated',
-                  'Lowest Price',
-                  'Highest Price',
-                ].map(
-                      (option) => ListTile(
-                    title: Text(option),
-                    trailing: selectedSort == option
-                        ? const Icon(
-                      Icons.check_circle,
-                      color: blue,
-                    )
-                        : null,
-                    onTap: () {
-                      setState(() {
-                        selectedSort = option;
-                      });
-                      Navigator.pop(sheetContext);
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
     );
@@ -267,6 +446,7 @@ class _FindDoctorPageState extends State<FindDoctorPage> {
       children: [
         Expanded(
           child: TextField(
+            controller: _searchController,
             onChanged: (value) {
               setState(() {
                 searchQuery = value;
@@ -277,7 +457,7 @@ class _FindDoctorPageState extends State<FindDoctorPage> {
               color: dark,
             ),
             decoration: InputDecoration(
-              hintText: 'Search doctors or specialties',
+              hintText: 'Search doctors, specialties, hospitals...',
               hintStyle: const TextStyle(
                 fontSize: 14,
                 color: grey,
@@ -287,6 +467,15 @@ class _FindDoctorPageState extends State<FindDoctorPage> {
                 color: Color(0xFF94A5BD),
                 size: 25,
               ),
+              suffixIcon: searchQuery.isNotEmpty
+                  ? IconButton(
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => searchQuery = '');
+                      },
+                      icon: const Icon(Icons.close, size: 18, color: grey),
+                    )
+                  : null,
               filled: true,
               fillColor: Colors.white,
               contentPadding: const EdgeInsets.symmetric(

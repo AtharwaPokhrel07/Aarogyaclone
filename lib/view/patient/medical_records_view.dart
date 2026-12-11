@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:aarogya/features/information_security/security_demo.dart';
 import 'package:aarogya/model/healthcare_models.dart';
+import 'package:aarogya/view/patient/medication_reminders_screen.dart';
+import 'package:aarogya/view/patient/record_detail_screens.dart';
 import 'package:aarogya/view/shared/aarogya_theme.dart';
 import 'package:aarogya/viewmodel/app_state_viewmodel.dart';
 
@@ -256,6 +259,57 @@ class _MedicalRecordsViewState extends State<MedicalRecordsView> {
           ),
         ),
         Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Row(
+            children: [
+              _quickToolChip(
+                icon: Icons.upload_file_outlined,
+                label: 'History & Uploads',
+                color: AarogyaColors.blue,
+                bg: AarogyaColors.lightBlue,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const MedicalHistoryScreen(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(width: 8),
+              _quickToolChip(
+                icon: Icons.alarm_outlined,
+                label: 'Reminders',
+                color: AarogyaColors.teal,
+                bg: AarogyaColors.lightTeal,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const MedicationRemindersScreen(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(width: 8),
+              _quickToolChip(
+                icon: Icons.shield_outlined,
+                label: 'Access',
+                color: AarogyaColors.blue,
+                bg: AarogyaColors.lightBlue,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const SecurityDemoScreen(),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Container(
             padding: const EdgeInsets.all(4),
@@ -281,6 +335,48 @@ class _MedicalRecordsViewState extends State<MedicalRecordsView> {
     );
   }
 
+  Widget _quickToolChip({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required Color bg,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: color.withAlpha(60)),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 15, color: color),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: color,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildPrescriptionsTab(List<PrescriptionModel> prescriptions) {
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
@@ -288,99 +384,111 @@ class _MedicalRecordsViewState extends State<MedicalRecordsView> {
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final rx = prescriptions[index];
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: aarogyaCardDecoration(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: AarogyaColors.lightBlue,
-                      borderRadius: BorderRadius.circular(12),
+        return InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => PrescriptionDetailScreen(prescription: rx),
+              ),
+            );
+          },
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: aarogyaCardDecoration(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: AarogyaColors.lightBlue,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.medication_outlined,
+                        color: AarogyaColors.blue,
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.medication_outlined,
-                      color: AarogyaColors.blue,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            rx.title,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AarogyaColors.dark,
+                            ),
+                          ),
+                          Text(
+                            '${rx.doctorName} · ${rx.dateLabel}',
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              color: AarogyaColors.grey,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                    const Icon(Icons.chevron_right, color: AarogyaColors.grey),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Diagnosis: ${rx.diagnosis}',
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: AarogyaColors.teal,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
+                ),
+                const SizedBox(height: 8),
+                ...rx.medicines.map(
+                  (m) => Padding(
+                    padding: const EdgeInsets.only(bottom: 5),
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          rx.title,
-                          style: const TextStyle(
-                            fontSize: 16,
+                        const Text(
+                          '• ',
+                          style: TextStyle(
+                            color: AarogyaColors.blue,
                             fontWeight: FontWeight.bold,
-                            color: AarogyaColors.dark,
                           ),
                         ),
-                        Text(
-                          '${rx.doctorName} · ${rx.dateLabel}',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: AarogyaColors.grey,
+                        Expanded(
+                          child: Text(
+                            m,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              color: AarogyaColors.dark,
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
+                ),
+                if (rx.notes.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Note: ${rx.notes}',
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: AarogyaColors.grey,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
                 ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Diagnosis: ${rx.diagnosis}',
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                  color: AarogyaColors.teal,
-                ),
-              ),
-              const SizedBox(height: 8),
-              ...rx.medicines.map(
-                (m) => Padding(
-                  padding: const EdgeInsets.only(bottom: 5),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        '• ',
-                        style: TextStyle(
-                          color: AarogyaColors.blue,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          m,
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            color: AarogyaColors.dark,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (rx.notes.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(
-                  'Note: ${rx.notes}',
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    color: AarogyaColors.grey,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
               ],
-            ],
+            ),
           ),
         );
       },
@@ -395,111 +503,122 @@ class _MedicalRecordsViewState extends State<MedicalRecordsView> {
       itemBuilder: (context, index) {
         final report = reports[index];
         final isNormal = report.status.toLowerCase() == 'normal';
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: aarogyaCardDecoration(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: AarogyaColors.lightTeal,
-                      borderRadius: BorderRadius.circular(12),
+        return InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => LabReportDetailScreen(report: report),
+              ),
+            );
+          },
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: aarogyaCardDecoration(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: AarogyaColors.lightTeal,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.monitor_heart_outlined,
+                        color: AarogyaColors.teal,
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.monitor_heart_outlined,
-                      color: AarogyaColors.teal,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          report.title,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AarogyaColors.dark,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            report.title,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AarogyaColors.dark,
+                            ),
                           ),
-                        ),
-                        Text(
-                          '${report.labName} · ${report.dateLabel}',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: AarogyaColors.grey,
+                          Text(
+                            '${report.labName} · ${report.dateLabel}',
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              color: AarogyaColors.grey,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isNormal
-                          ? AarogyaColors.lightTeal
-                          : AarogyaColors.warningBg,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      report.status,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
                         color: isNormal
-                            ? AarogyaColors.successText
-                            : AarogyaColors.warningText,
+                            ? AarogyaColors.lightTeal
+                            : AarogyaColors.warningBg,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        report.status,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: isNormal
+                              ? AarogyaColors.successText
+                              : AarogyaColors.warningText,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                report.summary,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  color: AarogyaColors.grey,
-                  height: 1.4,
+                  ],
                 ),
-              ),
-              const SizedBox(height: 12),
-              const Divider(height: 1, color: AarogyaColors.border),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                children: report.keyMetrics.entries.map((e) {
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AarogyaColors.background,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AarogyaColors.border),
-                    ),
-                    child: Text(
-                      '${e.key}: ${e.value}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AarogyaColors.dark,
+                const SizedBox(height: 12),
+                Text(
+                  report.summary,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    color: AarogyaColors.grey,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: AarogyaColors.border),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: report.keyMetrics.entries.map((e) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
                       ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ],
+                      decoration: BoxDecoration(
+                        color: AarogyaColors.background,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AarogyaColors.border),
+                      ),
+                      child: Text(
+                        '${e.key}: ${e.value}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AarogyaColors.dark,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
           ),
         );
       },

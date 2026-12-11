@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:aarogya/features/privacy_consent/consent_screen.dart';
+import 'package:aarogya/view/patient/doctor_reviews_screen.dart';
+import 'package:aarogya/view/patient/family_management_screen.dart';
+import 'package:aarogya/view/patient/payments_screen.dart';
+import 'package:aarogya/view/patient/wellness/health_wellness_hub_screen.dart';
+import 'package:aarogya/view/patient/wellness/wellness_support_screens.dart';
 import 'package:aarogya/view/shared/aarogya_theme.dart';
 import 'package:aarogya/view/shared/settings_screen.dart';
 import 'package:aarogya/viewmodel/app_state_viewmodel.dart';
@@ -209,6 +215,95 @@ class PatientProfileView extends StatelessWidget {
                 ),
                 const Divider(height: 1, color: AarogyaColors.border),
                 _menuTile(
+                  icon: Icons.family_restroom_outlined,
+                  iconColor: AarogyaColors.teal,
+                  iconBg: AarogyaColors.lightTeal,
+                  title: 'Family Care Profiles',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const FamilyManagementScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1, color: AarogyaColors.border),
+                _menuTile(
+                  icon: Icons.receipt_long_outlined,
+                  iconColor: AarogyaColors.blue,
+                  iconBg: AarogyaColors.lightBlue,
+                  title: 'Payments & Receipts',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const PaymentHistoryScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1, color: AarogyaColors.border),
+                _menuTile(
+                  icon: Icons.self_improvement_outlined,
+                  iconColor: AarogyaColors.teal,
+                  iconBg: AarogyaColors.lightTeal,
+                  title: 'Health & Wellness Hub',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const HealthWellnessHubScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1, color: AarogyaColors.border),
+                _menuTile(
+                  icon: Icons.star_outline_rounded,
+                  iconColor: AarogyaColors.blue,
+                  iconBg: AarogyaColors.lightBlue,
+                  title: 'My Doctor Reviews',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            const DoctorReviewsScreen(openMyHistory: true),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1, color: AarogyaColors.border),
+                _menuTile(
+                  icon: Icons.emergency_outlined,
+                  iconColor: AarogyaColors.dangerText,
+                  iconBg: AarogyaColors.dangerBg,
+                  title: 'Emergency Contacts',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const EmergencyContactsScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1, color: AarogyaColors.border),
+                _menuTile(
+                  icon: Icons.verified_user_outlined,
+                  iconColor: AarogyaColors.teal,
+                  iconBg: AarogyaColors.lightTeal,
+                  title: 'Privacy & Consent Management',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ConsentScreen()),
+                    );
+                  },
+                ),
+                const Divider(height: 1, color: AarogyaColors.border),
+                _menuTile(
                   icon: Icons.local_hospital_outlined,
                   iconColor: AarogyaColors.blue,
                   iconBg: AarogyaColors.lightBlue,
@@ -307,26 +402,29 @@ class PatientProfileView extends StatelessWidget {
     required String title,
     required VoidCallback onTap,
   }) {
-    return ListTile(
-      leading: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: iconBg,
-          borderRadius: BorderRadius.circular(10),
+    return Material(
+      color: Colors.transparent,
+      child: ListTile(
+        leading: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: iconBg,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, color: iconColor, size: 20),
         ),
-        child: Icon(icon, color: iconColor, size: 20),
-      ),
-      title: Text(
-        title,
-        style: const TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: AarogyaColors.dark,
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: AarogyaColors.dark,
+          ),
         ),
+        trailing: const Icon(Icons.chevron_right, color: AarogyaColors.grey),
+        onTap: onTap,
       ),
-      trailing: const Icon(Icons.chevron_right, color: AarogyaColors.grey),
-      onTap: onTap,
     );
   }
 }

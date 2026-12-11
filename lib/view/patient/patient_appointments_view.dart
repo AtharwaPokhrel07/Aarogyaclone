@@ -131,148 +131,156 @@ class _PatientAppointmentsViewState extends State<PatientAppointmentsView> {
         Expanded(
           child: appointments.isEmpty
               ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 68,
-                          height: 68,
-                          decoration: BoxDecoration(
-                            color: AarogyaColors.lightBlue,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Icon(
-                            Icons.calendar_today_outlined,
-                            color: AarogyaColors.blue,
-                            size: 32,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        const Text(
-                          'No appointments here',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: AarogyaColors.dark,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Book a consultation with a verified doctor anytime.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AarogyaColors.grey,
-                          ),
-                        ),
-                      ],
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 68,
+                    height: 68,
+                    decoration: BoxDecoration(
+                      color: AarogyaColors.lightBlue,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Icon(
+                      Icons.calendar_today_outlined,
+                      color: AarogyaColors.blue,
+                      size: 32,
                     ),
                   ),
-                )
+                  const SizedBox(height: 14),
+                  const Text(
+                    'No appointments here',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: AarogyaColors.dark,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Book a consultation with a verified doctor anytime.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AarogyaColors.grey,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
               : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                  itemCount: appointments.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final apt = appointments[index];
-                    return InkWell(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                AppointmentDetailScreen(appointmentId: apt.id),
-                          ),
-                        );
-                      },
-                      borderRadius: BorderRadius.circular(18),
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: aarogyaCardDecoration(),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    apt.doctorName,
-                                    style: const TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.bold,
-                                      color: AarogyaColors.dark,
-                                    ),
-                                  ),
-                                ),
-                                StatusBadge(status: apt.status),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${apt.doctorSpecialty} · ${apt.hospital}',
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+            itemCount: appointments.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final apt = appointments[index];
+              return InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          AppointmentDetailScreen(appointmentId: apt.id),
+                    ),
+                  );
+                },
+                borderRadius: BorderRadius.circular(18),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: aarogyaCardDecoration(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              apt.doctorName,
                               style: const TextStyle(
-                                fontSize: 13,
-                                color: AarogyaColors.grey,
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                                color: AarogyaColors.dark,
                               ),
                             ),
-                            const SizedBox(height: 12),
-                            const Divider(height: 1, color: AarogyaColors.border),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.calendar_today_outlined,
-                                  size: 16,
-                                  color: AarogyaColors.teal,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  formatReadableDate(apt.date),
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: AarogyaColors.dark,
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                const Icon(
-                                  Icons.access_time_outlined,
-                                  size: 16,
-                                  color: AarogyaColors.blue,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  apt.timeSlot,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: AarogyaColors.dark,
-                                  ),
-                                ),
-                                const Spacer(),
-                                const Text(
-                                  'Details',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: AarogyaColors.blue,
-                                  ),
-                                ),
-                                const Icon(
-                                  Icons.chevron_right,
-                                  size: 18,
-                                  color: AarogyaColors.blue,
-                                ),
-                              ],
-                            ),
-                          ],
+                          ),
+                          StatusBadge(status: apt.status),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${apt.doctorSpecialty} · ${apt.hospital}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AarogyaColors.grey,
                         ),
                       ),
-                    );
-                  },
+                      const SizedBox(height: 12),
+                      const Divider(height: 1, color: AarogyaColors.border),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.calendar_today_outlined,
+                            size: 16,
+                            color: AarogyaColors.teal,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              formatReadableDate(apt.date),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AarogyaColors.dark,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          const Icon(
+                            Icons.access_time_outlined,
+                            size: 16,
+                            color: AarogyaColors.blue,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              apt.timeSlot,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AarogyaColors.dark,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Text(
+                            'Details',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AarogyaColors.blue,
+                            ),
+                          ),
+                          const Icon(
+                            Icons.chevron_right,
+                            size: 18,
+                            color: AarogyaColors.blue,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
+              );
+            },
+          ),
         ),
       ],
     );

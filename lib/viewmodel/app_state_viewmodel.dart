@@ -19,10 +19,33 @@ class AppStateViewModel extends ChangeNotifier {
   final List<LabReportModel> _labReports = [];
   final List<MedicineInfoModel> _medicines = [];
   final List<AppNotificationModel> _notifications = [];
+  final List<PaymentTransactionModel> _transactions = [];
+  final List<FamilyMemberModel> _familyMembers = [];
+  final List<QueueStatusModel> _queues = [];
+  final List<DoctorReviewModel> _doctorReviews = [];
+  final List<ChatMessageModel> _chatMessages = [];
+  final List<UploadedReportModel> _uploadedReports = [];
+  final List<MedicationReminderModel> _medicationReminders = [];
+  final List<HealthMeasurementModel> _healthMeasurements = [];
+  final List<HealthArticleModel> _healthArticles = [];
+  final List<VaccinationReminderModel> _vaccinations = [];
+  final List<EmergencyContactModel> _emergencyContacts = [];
+  final List<SymptomGuidanceModel> _symptomGuidanceList = [];
+
+  late LifestyleLogModel _todayLifestyle;
+  late HealthInsuranceModel _healthInsurance;
 
   bool _appointmentRemindersEnabled = true;
   bool _promotionalNotificationsEnabled = false;
   bool _biometricLockEnabled = false;
+  bool _medicationRemindersEnabled = true;
+  bool _queueAlertsEnabled = true;
+  bool _paymentAlertsEnabled = true;
+  String _selectedLanguage = 'English';
+  String _appearanceDensity = 'Standard';
+  bool _largeTextEnabled = false;
+  bool _highContrastBordersEnabled = false;
+  bool _reducedMotionEnabled = false;
 
   AppAccount? get currentUser => _currentUser;
   bool get isLoggedIn => _currentUser != null;
@@ -34,10 +57,38 @@ class AppStateViewModel extends ChangeNotifier {
   List<PrescriptionModel> get prescriptions => List.unmodifiable(_prescriptions);
   List<LabReportModel> get labReports => List.unmodifiable(_labReports);
   List<MedicineInfoModel> get medicines => List.unmodifiable(_medicines);
+  List<PaymentTransactionModel> get transactions => List.unmodifiable(_transactions);
+  List<FamilyMemberModel> get familyMembers => List.unmodifiable(_familyMembers);
+  List<QueueStatusModel> get queues => List.unmodifiable(_queues);
+  List<DoctorReviewModel> get doctorReviews => List.unmodifiable(_doctorReviews);
+  List<UploadedReportModel> get uploadedReports =>
+      List.unmodifiable(_uploadedReports);
+  List<MedicationReminderModel> get medicationReminders =>
+      List.unmodifiable(_medicationReminders);
+  List<HealthMeasurementModel> get healthMeasurements =>
+      List.unmodifiable(_healthMeasurements);
+  LifestyleLogModel get todayLifestyle => _todayLifestyle;
+  List<HealthArticleModel> get healthArticles =>
+      List.unmodifiable(_healthArticles);
+  List<VaccinationReminderModel> get vaccinations =>
+      List.unmodifiable(_vaccinations);
+  HealthInsuranceModel get healthInsurance => _healthInsurance;
+  List<EmergencyContactModel> get emergencyContacts =>
+      List.unmodifiable(_emergencyContacts);
+  List<SymptomGuidanceModel> get symptomGuidanceList =>
+      List.unmodifiable(_symptomGuidanceList);
 
   bool get appointmentRemindersEnabled => _appointmentRemindersEnabled;
   bool get promotionalNotificationsEnabled => _promotionalNotificationsEnabled;
   bool get biometricLockEnabled => _biometricLockEnabled;
+  bool get medicationRemindersEnabled => _medicationRemindersEnabled;
+  bool get queueAlertsEnabled => _queueAlertsEnabled;
+  bool get paymentAlertsEnabled => _paymentAlertsEnabled;
+  String get selectedLanguage => _selectedLanguage;
+  String get appearanceDensity => _appearanceDensity;
+  bool get largeTextEnabled => _largeTextEnabled;
+  bool get highContrastBordersEnabled => _highContrastBordersEnabled;
+  bool get reducedMotionEnabled => _reducedMotionEnabled;
 
   void _seedMockData() {
     final now = DateUtils.dateOnly(DateTime.now());
@@ -309,6 +360,190 @@ class AppStateViewModel extends ChangeNotifier {
         ],
         unavailableSlots: {'11:00 AM'},
         availabilityLabel: 'Tomorrow · 10:00 AM',
+      ),
+      const DoctorModel(
+        id: 'doc_7',
+        name: 'Dr. Meera Basnet',
+        specialty: 'Gynecologist & Obstetrician',
+        category: 'Gynecology',
+        qualification: 'MBBS, MS (OB/GYN)',
+        experience: '13+ years experience',
+        nmcNumber: 'NMC-14102',
+        hospital: 'Norvic International Hospital, Thapathali',
+        city: 'Kathmandu',
+        rating: 4.9,
+        reviews: 141,
+        fee: 1100,
+        bio:
+            'Consultant Obstetrician and Gynecologist specializing in prenatal care, women’s preventive screenings, and reproductive wellness.',
+        availableWeekdays: {
+          DateTime.monday,
+          DateTime.tuesday,
+          DateTime.wednesday,
+          DateTime.friday,
+          DateTime.sunday,
+        },
+        morningSlots: ['9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM'],
+        afternoonSlots: ['2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM'],
+        unavailableSlots: {'10:30 AM'},
+        availabilityLabel: 'Today · 2:00 PM',
+      ),
+      const DoctorModel(
+        id: 'doc_8',
+        name: 'Dr. Dipendra Regmi',
+        specialty: 'ENT Specialist',
+        category: 'ENT',
+        qualification: 'MBBS, MS (Otolaryngology)',
+        experience: '9+ years experience',
+        nmcNumber: 'NMC-17118',
+        hospital: 'HAMS Hospital, Dhumbarahi',
+        city: 'Kathmandu',
+        rating: 4.7,
+        reviews: 68,
+        fee: 950,
+        bio:
+            'Experienced Ear, Nose, and Throat surgeon managing sinusitis, hearing loss, allergy-related rhinitis, and voice disorders.',
+        availableWeekdays: {
+          DateTime.monday,
+          DateTime.wednesday,
+          DateTime.thursday,
+          DateTime.saturday,
+        },
+        morningSlots: ['10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM'],
+        afternoonSlots: ['2:00 PM', '2:30 PM', '3:00 PM'],
+        unavailableSlots: {'2:30 PM'},
+        availabilityLabel: 'Today · 10:00 AM',
+      ),
+      const DoctorModel(
+        id: 'doc_9',
+        name: 'Dr. Kabita Joshi',
+        specialty: 'Ophthalmologist',
+        category: 'Ophthalmology',
+        qualification: 'MBBS, MD (Ophthalmology)',
+        experience: '10+ years experience',
+        nmcNumber: 'NMC-16090',
+        hospital: 'Grande International Hospital, Dhapasi',
+        city: 'Kathmandu',
+        rating: 4.8,
+        reviews: 94,
+        fee: 900,
+        bio:
+            'Eye care specialist offering comprehensive vision exams, cataract evaluation, dry eye management, and diabetic retinopathy screening.',
+        availableWeekdays: {
+          DateTime.tuesday,
+          DateTime.wednesday,
+          DateTime.thursday,
+          DateTime.sunday,
+        },
+        morningSlots: ['9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM'],
+        afternoonSlots: ['1:30 PM', '2:00 PM', '2:30 PM'],
+        unavailableSlots: {'9:30 AM'},
+        availabilityLabel: 'Tomorrow · 9:00 AM',
+      ),
+      const DoctorModel(
+        id: 'doc_10',
+        name: 'Dr. Pramod Acharya',
+        specialty: 'Psychiatrist',
+        category: 'Psychiatry',
+        qualification: 'MBBS, MD (Psychiatry)',
+        experience: '11+ years experience',
+        nmcNumber: 'NMC-15904',
+        hospital: 'Patan Hospital, Lagankhel',
+        city: 'Lalitpur',
+        rating: 4.9,
+        reviews: 87,
+        fee: 1300,
+        bio:
+            'Compassionate mental health specialist helping adults and adolescents with anxiety, sleep disorders, stress management, and mood care.',
+        availableWeekdays: {
+          DateTime.monday,
+          DateTime.tuesday,
+          DateTime.thursday,
+          DateTime.friday,
+        },
+        morningSlots: ['10:00 AM', '10:40 AM', '11:20 AM'],
+        afternoonSlots: ['2:00 PM', '2:40 PM', '3:20 PM'],
+        unavailableSlots: {'2:40 PM'},
+        availabilityLabel: 'Today · 2:00 PM',
+      ),
+      const DoctorModel(
+        id: 'doc_11',
+        name: 'Dr. Srijana Lama',
+        specialty: 'Dental Surgeon',
+        category: 'Dentistry',
+        qualification: 'BDS, MDS (Prosthodontics)',
+        experience: '7+ years experience',
+        nmcNumber: 'NMC-20144',
+        hospital: 'Nepal Mediciti Hospital, Bhaisepati',
+        city: 'Lalitpur',
+        rating: 4.8,
+        reviews: 73,
+        fee: 700,
+        bio:
+            'Dental and oral health clinician focused on painless restorative care, preventive scaling, root canal therapy, and smile rehabilitation.',
+        availableWeekdays: {
+          DateTime.monday,
+          DateTime.wednesday,
+          DateTime.friday,
+          DateTime.saturday,
+          DateTime.sunday,
+        },
+        morningSlots: ['10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM'],
+        afternoonSlots: ['2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM'],
+        unavailableSlots: {'11:30 AM'},
+        availabilityLabel: 'Today · 10:30 AM',
+      ),
+      const DoctorModel(
+        id: 'doc_12',
+        name: 'Dr. Subash Bhattarai',
+        specialty: 'Gastroenterologist',
+        category: 'Gastroenterology',
+        qualification: 'MBBS, DM (Gastroenterology)',
+        experience: '14+ years experience',
+        nmcNumber: 'NMC-13211',
+        hospital: 'Grande International Hospital, Dhapasi',
+        city: 'Kathmandu',
+        rating: 4.9,
+        reviews: 109,
+        fee: 1400,
+        bio:
+            'Digestive health and hepatology specialist treating acid reflux, liver disorders, IBS, and therapeutic endoscopy evaluations.',
+        availableWeekdays: {
+          DateTime.monday,
+          DateTime.tuesday,
+          DateTime.thursday,
+          DateTime.sunday,
+        },
+        morningSlots: ['9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM'],
+        afternoonSlots: ['2:00 PM', '2:30 PM', '3:00 PM'],
+        unavailableSlots: {'10:00 AM'},
+        availabilityLabel: 'Tomorrow · 9:30 AM',
+      ),
+      const DoctorModel(
+        id: 'doc_13',
+        name: 'Dr. Nirmala Khadka',
+        specialty: 'Pulmonologist',
+        category: 'Pulmonology',
+        qualification: 'MBBS, MD (Pulmonary Medicine)',
+        experience: '10+ years experience',
+        nmcNumber: 'NMC-16882',
+        hospital: 'HAMS Hospital, Dhumbarahi',
+        city: 'Kathmandu',
+        rating: 4.8,
+        reviews: 64,
+        fee: 1150,
+        bio:
+            'Respiratory medicine specialist managing asthma, chronic cough, allergies, COPD, and post-infection pulmonary recovery.',
+        availableWeekdays: {
+          DateTime.monday,
+          DateTime.wednesday,
+          DateTime.friday,
+          DateTime.sunday,
+        },
+        morningSlots: ['10:00 AM', '10:30 AM', '11:00 AM'],
+        afternoonSlots: ['2:00 PM', '2:30 PM', '3:00 PM'],
+        unavailableSlots: {'3:00 PM'},
+        availabilityLabel: 'Today · 11:00 AM',
       ),
     ]);
 
@@ -641,23 +876,59 @@ class AppStateViewModel extends ChangeNotifier {
         isRead: false,
         targetRole: AppRole.patient,
         relatedAppointmentId: 'apt_1',
+        category: NotificationCategory.appointment,
       ),
       const AppNotificationModel(
         id: 'notif_2',
         title: 'Lab Report Ready',
-        message: 'Your Complete Blood Count (CBC) report from HAMS Diagnostics is available.',
+        message:
+            'Your Complete Blood Count (CBC) report from HAMS Diagnostics is available.',
         timeLabel: 'Yesterday',
         isRead: true,
         targetRole: AppRole.patient,
+        category: NotificationCategory.general,
+      ),
+      const AppNotificationModel(
+        id: 'notif_5',
+        title: 'Queue Token Active (A-14)',
+        message:
+            'Currently serving A-11 at HAMS Hospital Cardiology OPD. Estimated wait: 18 mins.',
+        timeLabel: '30m ago',
+        isRead: false,
+        targetRole: AppRole.patient,
+        relatedAppointmentId: 'apt_1',
+        category: NotificationCategory.queue,
+      ),
+      const AppNotificationModel(
+        id: 'notif_6',
+        title: 'Medication Reminder',
+        message: 'Time to take Amlodipine 5 mg after breakfast.',
+        timeLabel: '3h ago',
+        isRead: false,
+        targetRole: AppRole.patient,
+        category: NotificationCategory.medication,
+      ),
+      const AppNotificationModel(
+        id: 'notif_7',
+        title: 'Payment Receipt Issued',
+        message:
+            'Payment of NPR 1,000 for Dr. Anisha Shrestha (eSewa) was confirmed.',
+        timeLabel: '8 days ago',
+        isRead: true,
+        targetRole: AppRole.patient,
+        relatedAppointmentId: 'apt_4',
+        category: NotificationCategory.payment,
       ),
       const AppNotificationModel(
         id: 'notif_3',
         title: 'New Appointment Request',
-        message: 'Sita Poudel requested a cardiology slot for tomorrow at 11:00 AM.',
+        message:
+            'Sita Poudel requested a cardiology slot for tomorrow at 11:00 AM.',
         timeLabel: '15m ago',
         isRead: false,
         targetRole: AppRole.doctor,
         relatedAppointmentId: 'apt_2',
+        category: NotificationCategory.appointment,
       ),
       const AppNotificationModel(
         id: 'notif_4',
@@ -667,6 +938,543 @@ class AppStateViewModel extends ChangeNotifier {
         isRead: false,
         targetRole: AppRole.doctor,
         relatedAppointmentId: 'apt_3',
+        category: NotificationCategory.appointment,
+      ),
+    ]);
+
+    _transactions.addAll([
+      PaymentTransactionModel(
+        id: 'txn_1001',
+        appointmentId: 'apt_1',
+        doctorName: 'Dr. Sandeep Kunwar',
+        hospital: 'HAMS Hospital, Dhumbarahi',
+        patientName: 'Aarav Adhikari',
+        consultationFee: 1200,
+        bookingFee: 0,
+        discount: 0,
+        method: PaymentMethod.cash,
+        status: PaymentStatus.payAtClinic,
+        date: now.subtract(const Duration(days: 2)),
+        referenceCode: 'ARG-CASH-2026101',
+      ),
+      PaymentTransactionModel(
+        id: 'txn_1002',
+        appointmentId: 'apt_4',
+        doctorName: 'Dr. Anisha Shrestha',
+        hospital: 'Norvic Hospital, Thapathali',
+        patientName: 'Aarav Adhikari',
+        consultationFee: 1000,
+        bookingFee: 0,
+        discount: 0,
+        method: PaymentMethod.esewa,
+        status: PaymentStatus.paid,
+        date: now.subtract(const Duration(days: 8)),
+        referenceCode: 'ARG-ESW-994218',
+      ),
+    ]);
+
+    _familyMembers.addAll([
+      const FamilyMemberModel(
+        id: 'fam_1',
+        fullName: 'Sarita Adhikari',
+        relation: 'Mother',
+        age: 56,
+        gender: 'Female',
+        bloodGroup: 'A+',
+        phone: '9841000081',
+        allergies: 'Sulfa drugs',
+        chronicConditions: 'Mild Hypertension',
+        emergencyNotes: 'Takes morning BP medication regularly.',
+      ),
+      const FamilyMemberModel(
+        id: 'fam_2',
+        fullName: 'Ramesh Adhikari',
+        relation: 'Father',
+        age: 61,
+        gender: 'Male',
+        bloodGroup: 'O+',
+        phone: '9841000082',
+        allergies: 'None reported',
+        chronicConditions: 'Type 2 Diabetes (diet controlled)',
+        emergencyNotes: 'Quarterly HbA1c checkup at Grande Hospital.',
+      ),
+      const FamilyMemberModel(
+        id: 'fam_3',
+        fullName: 'Aarohi Adhikari',
+        relation: 'Sister',
+        age: 22,
+        gender: 'Female',
+        bloodGroup: 'O+',
+        phone: '9841000083',
+        allergies: 'Dust pollen',
+        chronicConditions: 'None',
+      ),
+    ]);
+
+    _queues.addAll([
+      const QueueStatusModel(
+        appointmentId: 'apt_1',
+        doctorName: 'Dr. Sandeep Kunwar',
+        hospital: 'HAMS Hospital, Dhumbarahi',
+        department: 'Cardiology OPD',
+        roomNumber: 'Room 204, 2nd Floor',
+        yourNumber: 14,
+        currentServingNumber: 11,
+        estimatedMinutesPerPatient: 6,
+        checkInTimeLabel: '10:05 AM',
+        notifyWhenNear: true,
+      ),
+    ]);
+
+    _doctorReviews.addAll([
+      const DoctorReviewModel(
+        id: 'rev_1',
+        doctorId: 'doc_1',
+        doctorName: 'Dr. Sandeep Kunwar',
+        patientName: 'Suman Shrestha',
+        rating: 5,
+        comment:
+            'Very thorough and calm. Explained my ECG results clearly and gave practical lifestyle guidance.',
+        dateLabel: 'Oct 12, 2026',
+      ),
+      const DoctorReviewModel(
+        id: 'rev_2',
+        doctorId: 'doc_1',
+        doctorName: 'Dr. Sandeep Kunwar',
+        patientName: 'Rita Pokhrel',
+        rating: 5,
+        comment:
+            'Punctual OPD consultations and empathetic follow-up care.',
+        dateLabel: 'Sep 28, 2026',
+      ),
+      const DoctorReviewModel(
+        id: 'rev_3',
+        doctorId: 'doc_2',
+        doctorName: 'Dr. Anisha Shrestha',
+        patientName: 'Aarav Adhikari',
+        rating: 5,
+        comment:
+            'My seasonal rash cleared up within days. Very friendly and detailed advice.',
+        dateLabel: 'Oct 05, 2026',
+        isCurrentUser: true,
+      ),
+      const DoctorReviewModel(
+        id: 'rev_4',
+        doctorId: 'doc_3',
+        doctorName: 'Dr. Prakash Sharma',
+        patientName: 'Bishnu K.C.',
+        rating: 5,
+        comment:
+            'Great internal medicine specialist. Always listens patiently before prescribing.',
+        dateLabel: 'Oct 01, 2026',
+      ),
+    ]);
+
+    _chatMessages.addAll([
+      const ChatMessageModel(
+        id: 'msg_1',
+        doctorId: 'doc_1',
+        senderName: 'Dr. Sandeep Kunwar',
+        isFromPatient: false,
+        text:
+            'Hello Aarav, please bring your latest blood pressure log to tomorrow’s visit.',
+        timestampLabel: 'Yesterday · 4:15 PM',
+      ),
+      const ChatMessageModel(
+        id: 'msg_2',
+        doctorId: 'doc_1',
+        senderName: 'Aarav Adhikari',
+        isFromPatient: true,
+        text:
+            'Thank you Doctor! I have logged my morning readings in Aarogya and will bring the lipid report too.',
+        timestampLabel: 'Yesterday · 4:28 PM',
+      ),
+      const ChatMessageModel(
+        id: 'msg_3',
+        doctorId: 'doc_2',
+        senderName: 'Dr. Anisha Shrestha',
+        isFromPatient: false,
+        text:
+            'Hope your skin irritation has settled. Continue the soothing lotion for 3 more days.',
+        timestampLabel: 'Oct 06 · 11:10 AM',
+      ),
+    ]);
+
+    _uploadedReports.addAll([
+      const UploadedReportModel(
+        id: 'upl_1',
+        title: '12-Lead Resting ECG Scan',
+        category: 'Cardiology',
+        facilityName: 'HAMS Hospital Diagnostics',
+        dateLabel: 'Oct 14, 2026',
+        fileFormat: 'PDF',
+        fileSizeLabel: '1.8 MB',
+        notes: 'Normal sinus rhythm, heart rate 72 bpm.',
+      ),
+      const UploadedReportModel(
+        id: 'upl_2',
+        title: 'Thyroid Function Panel (TSH/T3/T4)',
+        category: 'Pathology',
+        facilityName: 'Norvic Diagnostics Lab',
+        dateLabel: 'Aug 21, 2026',
+        fileFormat: 'PDF',
+        fileSizeLabel: '940 KB',
+        notes: 'All thyroid markers within healthy range.',
+      ),
+    ]);
+
+    _medicationReminders.addAll([
+      const MedicationReminderModel(
+        id: 'rem_1',
+        medicineName: 'Amlodipine 5 mg',
+        dosage: '1 tablet',
+        scheduleLabel: 'Daily · After Breakfast',
+        timeLabel: '08:30 AM',
+        isActive: true,
+        takenToday: true,
+        instructions: 'Take with a full glass of water.',
+      ),
+      const MedicationReminderModel(
+        id: 'rem_2',
+        medicineName: 'Omega-3 Fish Oil 1000 mg',
+        dosage: '1 capsule',
+        scheduleLabel: 'Daily · With Dinner',
+        timeLabel: '08:00 PM',
+        isActive: true,
+        takenToday: false,
+        instructions: 'Best absorbed alongside a main meal.',
+      ),
+      const MedicationReminderModel(
+        id: 'rem_3',
+        medicineName: 'Vitamin D3 60,000 IU',
+        dosage: '1 softgel',
+        scheduleLabel: 'Weekly · Sunday Lunch',
+        timeLabel: '01:00 PM',
+        isActive: true,
+        takenToday: false,
+        instructions: 'Take once weekly for 8 weeks.',
+      ),
+    ]);
+
+    _healthMeasurements.addAll([
+      const HealthMeasurementModel(
+        id: 'hm_1',
+        type: 'Blood Pressure',
+        value: '122/79',
+        unit: 'mmHg',
+        status: 'Normal',
+        recordedAtLabel: 'Today · 7:45 AM',
+        notes: 'Measured seated after 5 min rest.',
+      ),
+      const HealthMeasurementModel(
+        id: 'hm_2',
+        type: 'Heart Rate',
+        value: '72',
+        unit: 'bpm',
+        status: 'Normal',
+        recordedAtLabel: 'Today · 7:46 AM',
+      ),
+      const HealthMeasurementModel(
+        id: 'hm_3',
+        type: 'Fasting Blood Sugar',
+        value: '94',
+        unit: 'mg/dL',
+        status: 'Healthy',
+        recordedAtLabel: 'Yesterday · 7:15 AM',
+      ),
+      const HealthMeasurementModel(
+        id: 'hm_4',
+        type: 'Body Weight',
+        value: '69.4',
+        unit: 'kg',
+        status: 'Stable',
+        recordedAtLabel: 'Oct 15, 2026',
+      ),
+      const HealthMeasurementModel(
+        id: 'hm_5',
+        type: 'Oxygen Saturation (SpO2)',
+        value: '98',
+        unit: '%',
+        status: 'Normal',
+        recordedAtLabel: 'Oct 14, 2026',
+      ),
+    ]);
+
+    _todayLifestyle = const LifestyleLogModel(
+      steps: 5640,
+      stepsGoal: 8000,
+      waterGlasses: 5,
+      waterGoal: 8,
+      sleepHours: 7.5,
+      sleepGoal: 8.0,
+      activeMinutes: 35,
+      mood: 'Energized',
+    );
+
+    _healthArticles.addAll([
+      const HealthArticleModel(
+        id: 'art_1',
+        title: 'Daily Habits for Healthy Blood Pressure',
+        category: 'Heart Health',
+        readTime: '4 min read',
+        author: 'Dr. Sandeep Kunwar',
+        dateLabel: 'Oct 14, 2026',
+        summary:
+            'Small, consistent changes in sodium intake, walking routines, and sleep quality can noticeably support cardiovascular health.',
+        keyTakeaways: [
+          'Aim for at least 30 minutes of brisk walking five days a week.',
+          'Keep daily sodium under 2,000 mg by limiting packaged snacks.',
+          'Check blood pressure at the same time each morning after resting 5 minutes.',
+        ],
+        paragraphs: [
+          'Managing borderline or elevated blood pressure starts with everyday choices rather than drastic diets. Consistency in hydration, physical activity, and mindful salt reduction creates measurable improvements within weeks.',
+          'Tracking home readings in a structured log helps your cardiologist distinguish temporary stress spikes from sustained patterns, leading to better-tailored care.',
+        ],
+      ),
+      const HealthArticleModel(
+        id: 'art_2',
+        title: 'Seasonal Allergies vs. Viral Flu: Knowing When to See a Doctor',
+        category: 'Preventive Care',
+        readTime: '3 min read',
+        author: 'Dr. Prakash Sharma',
+        dateLabel: 'Oct 09, 2026',
+        summary:
+            'Learn the key differences between pollen allergies and seasonal respiratory infections so you know which specialist to consult.',
+        keyTakeaways: [
+          'Itchy eyes and clear sneezing without fever often point toward seasonal allergies.',
+          'High fever, body aches, or persistent cough warrant a General Physician visit.',
+          'Stay hydrated and avoid self-medicating with antibiotics.',
+        ],
+        paragraphs: [
+          'Changing weather in Kathmandu Valley often triggers overlapping allergy and viral symptoms. Observing symptom onset, fever presence, and duration helps guide safe care.',
+          'If breathing difficulty, high fever lasting beyond three days, or chest discomfort occurs, consult a doctor promptly.',
+        ],
+      ),
+      const HealthArticleModel(
+        id: 'art_3',
+        title: 'Understanding Your Annual Lipid Profile & Blood Sugar Numbers',
+        category: 'Diagnostics',
+        readTime: '5 min read',
+        author: 'Dr. Subash Bhattarai',
+        dateLabel: 'Sep 30, 2026',
+        summary:
+            'A patient-friendly walkthrough of HDL, LDL, triglycerides, and fasting glucose so you feel prepared before your consultation.',
+        keyTakeaways: [
+          'Fast 10–12 hours (water allowed) before a standard lipid and fasting glucose test.',
+          'Higher HDL helps protect arteries, while elevated LDL may need diet or medical review.',
+          'Store lab reports digitally to track trends year over year.',
+        ],
+        paragraphs: [
+          'Routine preventive blood panels reveal silent risk factors long before symptoms appear. Reviewing both HDL and LDL ratios together with lifestyle factors provides the most accurate picture.',
+          'Bring previous lab results to every follow-up so your physician can evaluate trends over time.',
+        ],
+      ),
+      const HealthArticleModel(
+        id: 'art_4',
+        title: 'Restorative Sleep Hygiene for Busy Schedules',
+        category: 'Mental Wellness',
+        readTime: '4 min read',
+        author: 'Dr. Pramod Acharya',
+        dateLabel: 'Sep 22, 2026',
+        summary:
+            'Practical evening wind-down routines to improve deep sleep duration and daytime focus.',
+        keyTakeaways: [
+          'Keep consistent sleep and wake times, even on weekends.',
+          'Dim bright screens 45 minutes before bed and limit caffeine after 2 PM.',
+          'Consult a clinician if insomnia persists beyond three weeks.',
+        ],
+        paragraphs: [
+          'Quality sleep underpins immune resilience, emotional regulation, and blood pressure stability. Most adults function best with 7 to 8 hours of uninterrupted rest.',
+          'Creating a predictable wind-down signal—such as light reading or slow breathing—helps cue your body for deeper rest.',
+        ],
+      ),
+    ]);
+
+    _vaccinations.addAll([
+      const VaccinationReminderModel(
+        id: 'vac_1',
+        vaccineName: 'Seasonal Influenza (Flu Shot)',
+        doseInfo: 'Annual Dose',
+        dueDateLabel: 'Nov 10, 2026',
+        status: 'Due Soon',
+        clinicName: 'HAMS Hospital Immunization Clinic',
+        notes: 'Recommended before peak winter season.',
+      ),
+      const VaccinationReminderModel(
+        id: 'vac_2',
+        vaccineName: 'Tetanus & Diphtheria (Tdap) Booster',
+        doseInfo: '10-Year Booster',
+        dueDateLabel: 'Mar 15, 2027',
+        status: 'Upcoming',
+        clinicName: 'Patan Hospital Preventive Clinic',
+      ),
+      const VaccinationReminderModel(
+        id: 'vac_3',
+        vaccineName: 'Hepatitis B Series',
+        doseInfo: 'Dose 3 of 3',
+        dueDateLabel: 'Jan 18, 2026',
+        status: 'Completed',
+        clinicName: 'Norvic International Hospital',
+      ),
+    ]);
+
+    _healthInsurance = const HealthInsuranceModel(
+      providerName: 'Nepal Health Shield Plus',
+      policyNumber: 'NHSP-2026-884210',
+      memberId: 'ARG-MEM-44912',
+      planType: 'Family Comprehensive Floater',
+      validUntil: 'Dec 31, 2026',
+      coverageAmountNpr: 500000,
+      usedAmountNpr: 42000,
+      emergencyHelpline: '+977 01-5550911',
+      coveredMembers: [
+        'Aarav Adhikari (Primary)',
+        'Sarita Adhikari (Mother)',
+        'Ramesh Adhikari (Father)',
+      ],
+    );
+
+    _emergencyContacts.addAll([
+      const EmergencyContactModel(
+        id: 'emg_1',
+        name: 'Sarita Adhikari',
+        relation: 'Mother',
+        phone: '9841000099',
+        isPrimary: true,
+      ),
+      const EmergencyContactModel(
+        id: 'emg_2',
+        name: 'Ramesh Adhikari',
+        relation: 'Father',
+        phone: '9841000082',
+      ),
+      const EmergencyContactModel(
+        id: 'emg_3',
+        name: 'HAMS 24/7 Emergency Desk',
+        relation: 'Hospital ER',
+        phone: '01-4377404',
+      ),
+    ]);
+
+    _symptomGuidanceList.addAll([
+      const SymptomGuidanceModel(
+        id: 'sym_1',
+        symptomName: 'Chest Discomfort or Palpitations',
+        bodyArea: 'Chest & Heart',
+        recommendedSpecialty: 'Cardiologist',
+        specialtyCategory: 'Cardiology',
+        guidanceSummary:
+            'Recurring heart racing, mild exertion discomfort, or elevated blood pressure readings are best reviewed by a Cardiologist.',
+        selfCareTips: [
+          'Sit calmly, avoid strenuous exertion, and log your pulse and BP if possible.',
+          'Bring a list of current medications to your appointment.',
+        ],
+        urgentCareWarning:
+            'Seek immediate 24/7 emergency care if you experience crushing chest pain, shortness of breath, fainting, or pain spreading to the arm/jaw.',
+      ),
+      const SymptomGuidanceModel(
+        id: 'sym_2',
+        symptomName: 'Skin Rash, Acne, or Persistent Itching',
+        bodyArea: 'Skin & Hair',
+        recommendedSpecialty: 'Dermatologist',
+        specialtyCategory: 'Dermatology',
+        guidanceSummary:
+            'New rashes, allergic hives, persistent acne, or skin irritation should be evaluated by a Dermatologist.',
+        selfCareTips: [
+          'Avoid harsh fragranced soaps and scratching the affected area.',
+          'Note any new cosmetics, detergents, or foods introduced recently.',
+        ],
+        urgentCareWarning:
+            'Seek urgent care immediately if a rash comes with facial/lip swelling or difficulty breathing.',
+      ),
+      const SymptomGuidanceModel(
+        id: 'sym_3',
+        symptomName: 'Recurring Headaches or Dizziness',
+        bodyArea: 'Head & Nerves',
+        recommendedSpecialty: 'Neurologist',
+        specialtyCategory: 'Neurology',
+        guidanceSummary:
+            'Frequent migraines, tingling sensations, or recurring vertigo are commonly evaluated by a Neurologist.',
+        selfCareTips: [
+          'Rest in a quiet, dimly lit space and stay hydrated.',
+          'Track trigger patterns such as sleep changes, screen time, or skipped meals.',
+        ],
+        urgentCareWarning:
+            'Seek emergency medical help for sudden severe “thunderclap” headache, slurred speech, weakness on one side, or vision loss.',
+      ),
+      const SymptomGuidanceModel(
+        id: 'sym_4',
+        symptomName: 'Fever, Fatigue, or Seasonal Cold',
+        bodyArea: 'General Health',
+        recommendedSpecialty: 'General Physician',
+        specialtyCategory: 'General',
+        guidanceSummary:
+            'General wellness checks, persistent fever, fatigue, or viral symptoms are ideal to start with a General Physician.',
+        selfCareTips: [
+          'Drink plenty of clean fluids or oral rehydration solution and get adequate rest.',
+          'Monitor temperature every 6 hours and note symptom duration.',
+        ],
+        urgentCareWarning:
+            'Seek prompt urgent care for persistent high fever above 103°F, severe dehydration, or confusion.',
+      ),
+      const SymptomGuidanceModel(
+        id: 'sym_5',
+        symptomName: 'Joint Pain, Backache, or Sports Injury',
+        bodyArea: 'Bones & Joints',
+        recommendedSpecialty: 'Orthopedic Surgeon',
+        specialtyCategory: 'Orthopedics',
+        guidanceSummary:
+            'Joint stiffness, sprains, back pain, or movement limitation can be assessed by an Orthopedic specialist.',
+        selfCareTips: [
+          'Rest the affected joint and avoid heavy lifting until evaluated.',
+          'Apply a wrapped cold pack for 15 minutes if swollen after minor strain.',
+        ],
+        urgentCareWarning:
+            'Seek urgent care if you cannot bear weight, notice visible deformity, or have numbness in legs.',
+      ),
+      const SymptomGuidanceModel(
+        id: 'sym_6',
+        symptomName: 'Sore Throat, Sinus Pressure, or Earache',
+        bodyArea: 'Ear, Nose & Throat',
+        recommendedSpecialty: 'ENT Specialist',
+        specialtyCategory: 'ENT',
+        guidanceSummary:
+            'Persistent ear discomfort, sinus congestion, or hoarse voice is best assessed by an ENT Specialist.',
+        selfCareTips: [
+          'Use warm saline gargles and steam inhalation for mild nasal congestion.',
+          'Avoid inserting objects into the ear canal.',
+        ],
+        urgentCareWarning:
+            'Seek immediate care if you experience trouble swallowing saliva, neck swelling, or severe breathing difficulty.',
+      ),
+      const SymptomGuidanceModel(
+        id: 'sym_7',
+        symptomName: 'Acidity, Bloating, or Stomach Discomfort',
+        bodyArea: 'Digestive System',
+        recommendedSpecialty: 'Gastroenterologist',
+        specialtyCategory: 'Gastroenterology',
+        guidanceSummary:
+            'Ongoing acid reflux, abdominal discomfort, or digestive irregularity can be reviewed by a Gastroenterologist.',
+        selfCareTips: [
+          'Eat smaller, balanced meals and avoid lying flat immediately after dinner.',
+          'Limit very spicy, oily foods and excess caffeine.',
+        ],
+        urgentCareWarning:
+            'Seek emergency evaluation for severe sudden abdominal pain, persistent vomiting, or black/bloody stools.',
+      ),
+      const SymptomGuidanceModel(
+        id: 'sym_8',
+        symptomName: 'Blurred Vision, Dry Eyes, or Eye Strain',
+        bodyArea: 'Eyes & Vision',
+        recommendedSpecialty: 'Ophthalmologist',
+        specialtyCategory: 'Ophthalmology',
+        guidanceSummary:
+            'Changes in vision sharpness, eye redness, or prolonged screen strain should be checked by an Ophthalmologist.',
+        selfCareTips: [
+          'Follow the 20-20-20 screen break rule and avoid rubbing irritated eyes.',
+        ],
+        urgentCareWarning:
+            'Seek urgent eye care for sudden vision loss, flashes of light, chemical exposure, or eye trauma.',
       ),
     ]);
   }
@@ -872,6 +1680,7 @@ class AppStateViewModel extends ChangeNotifier {
     required String city,
     required int fee,
     required String bio,
+    String? phone,
   }) {
     final idx = _doctors.indexWhere((d) => d.id == doctorId);
     if (idx == -1) return;
@@ -887,6 +1696,17 @@ class AppStateViewModel extends ChangeNotifier {
       fee: fee,
       bio: bio.trim(),
     );
+    if (phone != null &&
+        phone.trim().isNotEmpty &&
+        _currentUser != null &&
+        _currentUser!.role == AppRole.doctor) {
+      final updatedUser = _currentUser!.copyWith(phone: phone.trim());
+      _currentUser = updatedUser;
+      final accIdx = _accounts.indexWhere((a) => a.id == updatedUser.id);
+      if (accIdx != -1) {
+        _accounts[accIdx] = updatedUser;
+      }
+    }
     notifyListeners();
   }
 
@@ -895,6 +1715,9 @@ class AppStateViewModel extends ChangeNotifier {
     required Set<int> availableWeekdays,
     required Set<String> unavailableSlots,
     int? fee,
+    String? workingHoursLabel,
+    List<String>? breakPeriods,
+    Set<String>? unavailableDates,
   }) {
     final idx = _doctors.indexWhere((d) => d.id == doctorId);
     if (idx == -1) return;
@@ -912,11 +1735,18 @@ class AppStateViewModel extends ChangeNotifier {
       unavailableSlots: Set<String>.from(unavailableSlots),
       fee: fee ?? doc.fee,
       availabilityLabel: label,
+      workingHoursLabel: workingHoursLabel ?? doc.workingHoursLabel,
+      breakPeriods: breakPeriods != null
+          ? List<String>.from(breakPeriods)
+          : doc.breakPeriods,
+      unavailableDates: unavailableDates != null
+          ? Set<String>.from(unavailableDates)
+          : doc.unavailableDates,
     );
     notifyListeners();
   }
 
-  // -------------------- APPOINTMENTS --------------------
+  // -------------------- APPOINTMENTS & PAYMENTS --------------------
 
   List<AppointmentModel> get currentPatientAppointments {
     final userId = _currentUser?.id ?? 'pat_1';
@@ -952,14 +1782,28 @@ class AppStateViewModel extends ChangeNotifier {
     required DateTime date,
     required String timeSlot,
     String reasonForVisit = 'General Consultation',
+    String? bookedForName,
+    String? bookedForRelation,
+    PaymentMethod paymentMethod = PaymentMethod.cash,
+    String? hospitalOverride,
   }) {
     final user = _currentUser;
+    final tokenNum = 15 + _queues.length;
+    final tokenCode = 'A-${tokenNum.toString().padLeft(2, '0')}';
+    final paymentStatus = paymentMethod.isDigital
+        ? PaymentStatus.paid
+        : PaymentStatus.payAtClinic;
+    final hospitalName = (hospitalOverride != null &&
+            hospitalOverride.trim().isNotEmpty)
+        ? hospitalOverride.trim()
+        : doctor.hospital;
+
     final appointment = AppointmentModel(
       id: 'apt_${DateTime.now().millisecondsSinceEpoch}',
       doctorId: doctor.id,
       doctorName: doctor.name,
       doctorSpecialty: doctor.specialty,
-      hospital: doctor.hospital,
+      hospital: hospitalName,
       patientId: user?.id ?? 'pat_1',
       patientName: user?.fullName ?? 'Aarav Adhikari',
       patientPhone: user?.phone ?? '9841000001',
@@ -972,8 +1816,62 @@ class AppStateViewModel extends ChangeNotifier {
       fee: doctor.fee,
       status: AppointmentStatus.pending,
       createdAt: DateTime.now(),
+      bookedForName: bookedForName,
+      bookedForRelation: bookedForRelation,
+      paymentMethod: paymentMethod,
+      paymentStatus: paymentStatus,
+      queueToken: tokenCode,
     );
     _appointments.insert(0, appointment);
+
+    final txn = PaymentTransactionModel(
+      id: 'txn_${DateTime.now().millisecondsSinceEpoch}',
+      appointmentId: appointment.id,
+      doctorName: doctor.name,
+      hospital: hospitalName,
+      patientName: appointment.attendeeName,
+      consultationFee: doctor.fee,
+      bookingFee: 0,
+      discount: 0,
+      method: paymentMethod,
+      status: paymentStatus,
+      date: DateTime.now(),
+      referenceCode:
+          'ARG-${paymentMethod.name.toUpperCase()}-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
+    );
+    _transactions.insert(0, txn);
+
+    _queues.insert(
+      0,
+      QueueStatusModel(
+        appointmentId: appointment.id,
+        doctorName: doctor.name,
+        hospital: hospitalName,
+        department: '${doctor.category} OPD',
+        roomNumber: 'OPD Room ${201 + (_queues.length % 12)}',
+        yourNumber: tokenNum,
+        currentServingNumber: (tokenNum - 4).clamp(1, tokenNum),
+        estimatedMinutesPerPatient: 6,
+        checkInTimeLabel: timeSlot,
+      ),
+    );
+
+    _notifications.insert(
+      0,
+      AppNotificationModel(
+        id: 'notif_${DateTime.now().millisecondsSinceEpoch}_pay',
+        title: paymentMethod.isDigital
+            ? 'Payment Confirmed'
+            : 'Pay at Clinic Selected',
+        message:
+            'NPR ${doctor.formattedFee} (${paymentMethod.label}) recorded for ${doctor.name}.',
+        timeLabel: 'Just now',
+        isRead: false,
+        targetRole: AppRole.patient,
+        relatedAppointmentId: appointment.id,
+        category: NotificationCategory.payment,
+      ),
+    );
 
     _notifications.insert(
       0,
@@ -981,11 +1879,12 @@ class AppStateViewModel extends ChangeNotifier {
         id: 'notif_${DateTime.now().millisecondsSinceEpoch}_p',
         title: 'Appointment Requested',
         message:
-            'Your booking with ${doctor.name} at $timeSlot has been submitted.',
+            'Your booking with ${doctor.name} at $timeSlot has been submitted (Token $tokenCode).',
         timeLabel: 'Just now',
         isRead: false,
         targetRole: AppRole.patient,
         relatedAppointmentId: appointment.id,
+        category: NotificationCategory.appointment,
       ),
     );
     _notifications.insert(
@@ -994,22 +1893,71 @@ class AppStateViewModel extends ChangeNotifier {
         id: 'notif_${DateTime.now().millisecondsSinceEpoch}_d',
         title: 'New Appointment Request',
         message:
-            '${appointment.patientName} requested an appointment at $timeSlot.',
+            '${appointment.attendeeName} requested an appointment at $timeSlot.',
         timeLabel: 'Just now',
         isRead: false,
         targetRole: AppRole.doctor,
         relatedAppointmentId: appointment.id,
+        category: NotificationCategory.appointment,
       ),
     );
     notifyListeners();
     return appointment;
   }
 
-  void cancelAppointment(String appointmentId) {
+  void rescheduleAppointment({
+    required String appointmentId,
+    required DateTime newDate,
+    required String newTimeSlot,
+  }) {
     final idx = _appointments.indexWhere((a) => a.id == appointmentId);
     if (idx == -1) return;
-    _appointments[idx] = _appointments[idx].copyWith(
+    final old = _appointments[idx];
+    _appointments[idx] = old.copyWith(
+      date: DateUtils.dateOnly(newDate),
+      timeSlot: newTimeSlot,
+      status: AppointmentStatus.pending,
+    );
+    _notifications.insert(
+      0,
+      AppNotificationModel(
+        id: 'notif_${DateTime.now().millisecondsSinceEpoch}_resch',
+        title: 'Appointment Rescheduled',
+        message:
+            'Your visit with ${old.doctorName} was moved to $newTimeSlot.',
+        timeLabel: 'Just now',
+        isRead: false,
+        targetRole: AppRole.patient,
+        relatedAppointmentId: appointmentId,
+        category: NotificationCategory.appointment,
+      ),
+    );
+    notifyListeners();
+  }
+
+  void cancelAppointment(String appointmentId, {String? reason}) {
+    final idx = _appointments.indexWhere((a) => a.id == appointmentId);
+    if (idx == -1) return;
+    final apt = _appointments[idx];
+    _appointments[idx] = apt.copyWith(
       status: AppointmentStatus.cancelled,
+      cancellationReason: reason?.trim() ?? '',
+      paymentStatus: apt.paymentStatus == PaymentStatus.paid
+          ? PaymentStatus.refunded
+          : apt.paymentStatus,
+    );
+    _notifications.insert(
+      0,
+      AppNotificationModel(
+        id: 'notif_${DateTime.now().millisecondsSinceEpoch}_can',
+        title: 'Appointment Cancelled',
+        message: 'Your appointment with ${apt.doctorName} has been cancelled.',
+        timeLabel: 'Just now',
+        isRead: false,
+        targetRole: AppRole.patient,
+        relatedAppointmentId: apt.id,
+        category: NotificationCategory.appointment,
+      ),
     );
     notifyListeners();
   }
@@ -1030,6 +1978,7 @@ class AppStateViewModel extends ChangeNotifier {
         isRead: false,
         targetRole: AppRole.patient,
         relatedAppointmentId: apt.id,
+        category: NotificationCategory.appointment,
       ),
     );
     notifyListeners();
@@ -1054,6 +2003,7 @@ class AppStateViewModel extends ChangeNotifier {
         isRead: false,
         targetRole: AppRole.patient,
         relatedAppointmentId: apt.id,
+        category: NotificationCategory.appointment,
       ),
     );
     notifyListeners();
@@ -1071,6 +2021,238 @@ class AppStateViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  PaymentTransactionModel? transactionForAppointment(String appointmentId) {
+    final match = _transactions.where((t) => t.appointmentId == appointmentId);
+    return match.isNotEmpty ? match.first : null;
+  }
+
+  // -------------------- FAMILY MANAGEMENT --------------------
+
+  void addFamilyMember(FamilyMemberModel member) {
+    _familyMembers.insert(0, member);
+    notifyListeners();
+  }
+
+  void updateFamilyMember(FamilyMemberModel updated) {
+    final idx = _familyMembers.indexWhere((m) => m.id == updated.id);
+    if (idx == -1) return;
+    _familyMembers[idx] = updated;
+    notifyListeners();
+  }
+
+  void removeFamilyMember(String id) {
+    _familyMembers.removeWhere((m) => m.id == id);
+    notifyListeners();
+  }
+
+  // -------------------- QUEUE MANAGEMENT --------------------
+
+  QueueStatusModel? queueForAppointment(String appointmentId) {
+    final match = _queues.where((q) => q.appointmentId == appointmentId);
+    return match.isNotEmpty ? match.first : null;
+  }
+
+  void advanceDemoQueue(String appointmentId) {
+    final idx = _queues.indexWhere((q) => q.appointmentId == appointmentId);
+    if (idx == -1) return;
+    final q = _queues[idx];
+    if (q.currentServingNumber < q.yourNumber) {
+      final next = q.currentServingNumber + 1;
+      _queues[idx] = q.copyWith(currentServingNumber: next);
+      if (q.yourNumber - next <= 2 && q.notifyWhenNear) {
+        _notifications.insert(
+          0,
+          AppNotificationModel(
+            id: 'notif_${DateTime.now().millisecondsSinceEpoch}_q',
+            title: 'Queue Update: ${q.yourTokenLabel}',
+            message: next == q.yourNumber
+                ? 'It is now your turn at ${q.roomNumber} (${q.doctorName}).'
+                : 'Now serving A-${next.toString().padLeft(2, '0')}. Only ${q.yourNumber - next} ahead of you.',
+            timeLabel: 'Just now',
+            isRead: false,
+            targetRole: AppRole.patient,
+            relatedAppointmentId: appointmentId,
+            category: NotificationCategory.queue,
+          ),
+        );
+      }
+      notifyListeners();
+    }
+  }
+
+  void toggleQueueNotification(String appointmentId, bool enabled) {
+    final idx = _queues.indexWhere((q) => q.appointmentId == appointmentId);
+    if (idx == -1) return;
+    _queues[idx] = _queues[idx].copyWith(notifyWhenNear: enabled);
+    notifyListeners();
+  }
+
+  // -------------------- REVIEWS & MESSAGING --------------------
+
+  List<DoctorReviewModel> reviewsForDoctor(String doctorId) {
+    return _doctorReviews.where((r) => r.doctorId == doctorId).toList();
+  }
+
+  List<DoctorReviewModel> get myReviewHistory {
+    return _doctorReviews.where((r) => r.isCurrentUser).toList();
+  }
+
+  void addDoctorReview({
+    required DoctorModel doctor,
+    required int rating,
+    required String comment,
+  }) {
+    final review = DoctorReviewModel(
+      id: 'rev_${DateTime.now().millisecondsSinceEpoch}',
+      doctorId: doctor.id,
+      doctorName: doctor.name,
+      patientName: _currentUser?.fullName ?? 'Aarav Adhikari',
+      rating: rating,
+      comment: comment.trim(),
+      dateLabel: 'Just now',
+      isCurrentUser: true,
+    );
+    _doctorReviews.insert(0, review);
+
+    final docIdx = _doctors.indexWhere((d) => d.id == doctor.id);
+    if (docIdx != -1) {
+      final d = _doctors[docIdx];
+      final totalReviews = d.reviews + 1;
+      final newRating = ((d.rating * d.reviews) + rating) / totalReviews;
+      _doctors[docIdx] = d.copyWith(
+        reviews: totalReviews,
+        rating: double.parse(newRating.toStringAsFixed(1)),
+      );
+    }
+    notifyListeners();
+  }
+
+  List<ChatMessageModel> messagesForDoctor(String doctorId) {
+    return _chatMessages.where((m) => m.doctorId == doctorId).toList();
+  }
+
+  void sendChatMessage({
+    required String doctorId,
+    required String text,
+    required bool isFromPatient,
+  }) {
+    final clean = text.trim();
+    if (clean.isEmpty) return;
+    final senderName = isFromPatient
+        ? (_currentUser?.fullName ?? 'Aarav Adhikari')
+        : (currentDoctorProfile?.name ?? 'Doctor');
+
+    _chatMessages.add(
+      ChatMessageModel(
+        id: 'msg_${DateTime.now().millisecondsSinceEpoch}',
+        doctorId: doctorId,
+        senderName: senderName,
+        isFromPatient: isFromPatient,
+        text: clean,
+        timestampLabel: 'Just now',
+      ),
+    );
+    notifyListeners();
+  }
+
+  // -------------------- UPLOADED REPORTS & MEDICATION REMINDERS --------------------
+
+  void addUploadedReport(UploadedReportModel report) {
+    _uploadedReports.insert(0, report);
+    notifyListeners();
+  }
+
+  void toggleMedicationReminderActive(String id, bool active) {
+    final idx = _medicationReminders.indexWhere((r) => r.id == id);
+    if (idx == -1) return;
+    _medicationReminders[idx] =
+        _medicationReminders[idx].copyWith(isActive: active);
+    notifyListeners();
+  }
+
+  void toggleMedicationTakenToday(String id) {
+    final idx = _medicationReminders.indexWhere((r) => r.id == id);
+    if (idx == -1) return;
+    final current = _medicationReminders[idx];
+    _medicationReminders[idx] =
+        current.copyWith(takenToday: !current.takenToday);
+    notifyListeners();
+  }
+
+  void addMedicationReminder(MedicationReminderModel reminder) {
+    _medicationReminders.insert(0, reminder);
+    notifyListeners();
+  }
+
+  // -------------------- HEALTH & WELLNESS --------------------
+
+  void addHealthMeasurement(HealthMeasurementModel measurement) {
+    _healthMeasurements.insert(0, measurement);
+    notifyListeners();
+  }
+
+  void incrementWaterIntake() {
+    _todayLifestyle = _todayLifestyle.copyWith(
+      waterGlasses: (_todayLifestyle.waterGlasses + 1).clamp(0, 16),
+    );
+    notifyListeners();
+  }
+
+  void decrementWaterIntake() {
+    _todayLifestyle = _todayLifestyle.copyWith(
+      waterGlasses: (_todayLifestyle.waterGlasses - 1).clamp(0, 16),
+    );
+    notifyListeners();
+  }
+
+  void updateLifestyleLog({
+    int? steps,
+    double? sleepHours,
+    int? activeMinutes,
+    String? mood,
+  }) {
+    _todayLifestyle = _todayLifestyle.copyWith(
+      steps: steps,
+      sleepHours: sleepHours,
+      activeMinutes: activeMinutes,
+      mood: mood,
+    );
+    notifyListeners();
+  }
+
+  void addVaccinationReminder(VaccinationReminderModel item) {
+    _vaccinations.insert(0, item);
+    notifyListeners();
+  }
+
+  void markVaccinationCompleted(String id) {
+    final idx = _vaccinations.indexWhere((v) => v.id == id);
+    if (idx == -1) return;
+    _vaccinations[idx] = _vaccinations[idx].copyWith(status: 'Completed');
+    notifyListeners();
+  }
+
+  void updateHealthInsurance(HealthInsuranceModel updated) {
+    _healthInsurance = updated;
+    notifyListeners();
+  }
+
+  void addEmergencyContact(EmergencyContactModel contact) {
+    if (contact.isPrimary) {
+      for (int i = 0; i < _emergencyContacts.length; i++) {
+        _emergencyContacts[i] =
+            _emergencyContacts[i].copyWith(isPrimary: false);
+      }
+    }
+    _emergencyContacts.insert(0, contact);
+    notifyListeners();
+  }
+
+  void removeEmergencyContact(String id) {
+    _emergencyContacts.removeWhere((c) => c.id == id);
+    notifyListeners();
+  }
+
   // -------------------- NOTIFICATIONS & SETTINGS --------------------
 
   List<AppNotificationModel> notificationsFor(AppRole role) {
@@ -1083,12 +2265,24 @@ class AppStateViewModel extends ChangeNotifier {
         .length;
   }
 
+  void markNotificationRead(String id) {
+    final idx = _notifications.indexWhere((n) => n.id == id);
+    if (idx == -1 || _notifications[idx].isRead) return;
+    _notifications[idx] = _notifications[idx].copyWith(isRead: true);
+    notifyListeners();
+  }
+
   void markAllNotificationsRead(AppRole role) {
     for (int i = 0; i < _notifications.length; i++) {
       if (_notifications[i].targetRole == role && !_notifications[i].isRead) {
         _notifications[i] = _notifications[i].copyWith(isRead: true);
       }
     }
+    notifyListeners();
+  }
+
+  void clearReadNotifications(AppRole role) {
+    _notifications.removeWhere((n) => n.targetRole == role && n.isRead);
     notifyListeners();
   }
 
@@ -1104,6 +2298,46 @@ class AppStateViewModel extends ChangeNotifier {
 
   void setBiometricLock(bool value) {
     _biometricLockEnabled = value;
+    notifyListeners();
+  }
+
+  void setMedicationRemindersEnabled(bool value) {
+    _medicationRemindersEnabled = value;
+    notifyListeners();
+  }
+
+  void setQueueAlertsEnabled(bool value) {
+    _queueAlertsEnabled = value;
+    notifyListeners();
+  }
+
+  void setPaymentAlertsEnabled(bool value) {
+    _paymentAlertsEnabled = value;
+    notifyListeners();
+  }
+
+  void setSelectedLanguage(String language) {
+    _selectedLanguage = language;
+    notifyListeners();
+  }
+
+  void setAppearanceDensity(String density) {
+    _appearanceDensity = density;
+    notifyListeners();
+  }
+
+  void setLargeTextEnabled(bool value) {
+    _largeTextEnabled = value;
+    notifyListeners();
+  }
+
+  void setHighContrastBordersEnabled(bool value) {
+    _highContrastBordersEnabled = value;
+    notifyListeners();
+  }
+
+  void setReducedMotionEnabled(bool value) {
+    _reducedMotionEnabled = value;
     notifyListeners();
   }
 }

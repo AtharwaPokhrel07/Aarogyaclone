@@ -3,16 +3,24 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:aarogya/model/app_role.dart';
 import 'package:aarogya/model/healthcare_models.dart';
+import 'package:aarogya/view/patient/family_management_screen.dart';
+import 'package:aarogya/view/patient/payment_checkout_screen.dart';
 import 'package:aarogya/view/shared/notifications_sheet.dart';
 import 'package:aarogya/viewmodel/app_state_viewmodel.dart';
 import 'home_screen.dart';
 
 class BookAppointmentPage extends StatefulWidget {
   final Map<String, dynamic> doctor;
+  final String? rescheduleAppointmentId;
+  final String? initialHospital;
+  final bool isFollowUp;
 
   const BookAppointmentPage({
     super.key,
     required this.doctor,
+    this.rescheduleAppointmentId,
+    this.initialHospital,
+    this.isFollowUp = false,
   });
 
   @override
@@ -36,6 +44,8 @@ class _BookAppointmentPageState
 
   DateTime? selectedDate;
   String? selectedTime;
+  FamilyMemberModel? selectedFamilyMember;
+  final TextEditingController _reasonController = TextEditingController();
 
   final List<String> months = [
     'January',
@@ -141,6 +151,15 @@ class _BookAppointmentPageState
       today.year,
       today.month,
     );
+    if (widget.isFollowUp) {
+      _reasonController.text = 'Follow-up consultation';
+    }
+  }
+
+  @override
+  void dispose() {
+    _reasonController.dispose();
+    super.dispose();
   }
 
   String get doctorName =>
@@ -150,7 +169,7 @@ class _BookAppointmentPageState
       widget.doctor['specialty']?.toString() ?? '';
 
   String get hospital =>
-      widget.doctor['hospital']?.toString() ?? '';
+      widget.initialHospital ?? widget.doctor['hospital']?.toString() ?? '';
 
   String get qualification =>
       widget.doctor['qualification']?.toString() ?? '';
@@ -778,6 +797,121 @@ class _BookAppointmentPageState
     );
   }
 
+  Widget buildPatientSelector() {
+    if (widget.rescheduleAppointmentId != null) {
+      return const SizedBox.shrink();
+    }
+    final state = context.watch<AppStateViewModel>();
+    final family = state.familyMembers;
+    final selfName = state.currentUser?.fullName ?? 'Myself';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: cardDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Booking For',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: dark,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () async {
+                  final added = await Navigator.push<FamilyMemberModel>(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const FamilyMemberFormScreen(),
+                    ),
+                  );
+                  if (added != null && mounted) {
+                    setState(() => selectedFamilyMember = added);
+                  }
+                },
+                icon: const Icon(Icons.add, size: 17, color: teal),
+                label: const Text(
+                  'Add Family',
+                  style: TextStyle(
+                    color: teal,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ChoiceChip(
+                label: Text('$selfName (Self)'),
+                selected: selectedFamilyMember == null,
+                selectedColor: blue,
+                backgroundColor: background,
+                side: BorderSide(
+                  color: selectedFamilyMember == null ? blue : border,
+                ),
+                labelStyle: TextStyle(
+                  color: selectedFamilyMember == null ? Colors.white : dark,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12.5,
+                ),
+                onSelected: (_) => setState(() => selectedFamilyMember = null),
+              ),
+              ...family.map((member) {
+                final selected = selectedFamilyMember?.id == member.id;
+                return ChoiceChip(
+                  label: Text('${member.fullName} (${member.relation})'),
+                  selected: selected,
+                  selectedColor: blue,
+                  backgroundColor: background,
+                  side: BorderSide(color: selected ? blue : border),
+                  labelStyle: TextStyle(
+                    color: selected ? Colors.white : dark,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12.5,
+                  ),
+                  onSelected: (_) =>
+                      setState(() => selectedFamilyMember = member),
+                );
+              }),
+            ],
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _reasonController,
+            maxLines: 2,
+            decoration: InputDecoration(
+              hintText: 'Reason for visit or symptoms (optional)',
+              hintStyle: const TextStyle(fontSize: 13.5, color: grey),
+              filled: true,
+              fillColor: background,
+              contentPadding: const EdgeInsets.all(12),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: blue),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void confirmAppointment() {
     if (selectedDate == null ||
         selectedTime == null ||
@@ -786,161 +920,63 @@ class _BookAppointmentPageState
       return;
     }
 
-    final reasonController = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
+    if (widget.rescheduleAppointmentId != null) {
+      context.read<AppStateViewModel>().rescheduleAppointment(
+            appointmentId: widget.rescheduleAppointmentId!,
+            newDate: selectedDate!,
+            newTimeSlot: selectedTime!,
+          );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Appointment rescheduled to ${formatDate(selectedDate!)} at $selectedTime',
           ),
-          title: const Text(
-            'Appointment Summary',
-            style: TextStyle(
-              color: dark,
-              fontWeight: FontWeight.bold,
-              fontSize: 21,
-            ),
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 65,
-                  height: 65,
-                  decoration: const BoxDecoration(
-                    color: lightBlue,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.calendar_month_outlined,
-                    color: blue,
-                    size: 34,
-                  ),
-                ),
-                const SizedBox(height: 22),
-                buildSummaryRow(
-                  'Doctor',
-                  doctorName,
-                ),
-                buildSummaryRow(
-                  'Hospital',
-                  hospital,
-                ),
-                buildSummaryRow(
-                  'Date',
-                  formatDate(selectedDate!),
-                ),
-                buildSummaryRow(
-                  'Time',
-                  selectedTime!,
-                ),
-                const Divider(color: border),
-                const SizedBox(height: 10),
-                buildSummaryRow(
-                  'Total Fee',
-                  'NPR $consultationFee',
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: reasonController,
-                  maxLines: 2,
-                  decoration: InputDecoration(
-                    hintText: 'Reason for visit (optional)',
-                    hintStyle: const TextStyle(fontSize: 13, color: grey),
-                    contentPadding: const EdgeInsets.all(12),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: blue),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-              },
-              child: const Text(
-                'Cancel',
-                style: TextStyle(
-                  color: grey,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                final state = context.read<AppStateViewModel>();
-                final liveDoctor = _resolveLiveDoctor(context) ??
-                    DoctorModel(
-                      id: widget.doctor['id']?.toString() ?? 'doc_custom',
-                      name: doctorName,
-                      specialty: specialty,
-                      category: widget.doctor['category']?.toString() ?? 'General',
-                      qualification: qualification,
-                      experience: experience,
-                      nmcNumber: widget.doctor['nmcNumber']?.toString() ?? 'NMC-0000',
-                      hospital: hospital,
-                      city: widget.doctor['city']?.toString() ?? 'Kathmandu',
-                      rating: (widget.doctor['rating'] as num?)?.toDouble() ?? 4.8,
-                      reviews: (widget.doctor['reviews'] as num?)?.toInt() ?? 10,
-                      fee: (widget.doctor['fee'] as num?)?.toInt() ?? 1000,
-                      bio: '',
-                      availableWeekdays: availableWeekdays,
-                      morningSlots: morningSlots,
-                      afternoonSlots: afternoonSlots,
-                      unavailableSlots: unavailableSlots,
-                      availabilityLabel: '',
-                    );
+        ),
+      );
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (_) => const HomePage(initialIndex: 1),
+        ),
+        (route) => false,
+      );
+      return;
+    }
 
-                state.bookAppointment(
-                  doctor: liveDoctor,
-                  date: selectedDate!,
-                  timeSlot: selectedTime!,
-                  reasonForVisit: reasonController.text,
-                );
-
-                Navigator.pop(dialogContext);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Appointment requested with $doctorName on ${formatDate(selectedDate!)} at $selectedTime',
-                    ),
-                  ),
-                );
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(
-                    builder: (_) => const HomePage(initialIndex: 1),
-                  ),
-                  (route) => false,
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: blue,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              child: const Text(
-                'Confirm Booking',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
-          ],
+    final liveDoctor = _resolveLiveDoctor(context) ??
+        DoctorModel(
+          id: widget.doctor['id']?.toString() ?? 'doc_custom',
+          name: doctorName,
+          specialty: specialty,
+          category: widget.doctor['category']?.toString() ?? 'General',
+          qualification: qualification,
+          experience: experience,
+          nmcNumber: widget.doctor['nmcNumber']?.toString() ?? 'NMC-0000',
+          hospital: hospital,
+          city: widget.doctor['city']?.toString() ?? 'Kathmandu',
+          rating: (widget.doctor['rating'] as num?)?.toDouble() ?? 4.8,
+          reviews: (widget.doctor['reviews'] as num?)?.toInt() ?? 10,
+          fee: (widget.doctor['fee'] as num?)?.toInt() ?? 1000,
+          bio: '',
+          availableWeekdays: availableWeekdays,
+          morningSlots: morningSlots,
+          afternoonSlots: afternoonSlots,
+          unavailableSlots: unavailableSlots,
+          availabilityLabel: '',
         );
-      },
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PaymentCheckoutScreen(
+          doctor: liveDoctor,
+          selectedDate: selectedDate!,
+          selectedTime: selectedTime!,
+          hospital: hospital,
+          reasonForVisit: _reasonController.text,
+          bookedForName: selectedFamilyMember?.fullName,
+          bookedForRelation: selectedFamilyMember?.relation,
+        ),
+      ),
     );
   }
 
@@ -1017,9 +1053,11 @@ class _BookAppointmentPageState
                       BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text(
-                    'Confirm Appointment',
-                    style: TextStyle(
+                  child: Text(
+                    widget.rescheduleAppointmentId != null
+                        ? 'Save New Schedule'
+                        : 'Continue to Payment',
+                    style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1052,6 +1090,10 @@ class _BookAppointmentPageState
                   CrossAxisAlignment.start,
                   children: [
                     buildDoctorInformation(),
+                    if (widget.rescheduleAppointmentId == null) ...[
+                      const SizedBox(height: 18),
+                      buildPatientSelector(),
+                    ],
                     const SizedBox(height: 18),
                     buildCalendar(),
                     const SizedBox(height: 18),
